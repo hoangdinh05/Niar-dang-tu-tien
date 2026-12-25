@@ -86,7 +86,6 @@ Colors, leaves, snow and dates are in `sources/data/seasons.js`. The season foll
 
 - Wind (Weather)
 - Lighting (DayCycles, View)
-- Tornado (DayCycles, PhysicalVehicle)
 - InteractivePoints (Player:post-physics)
 - Tracks (VisualVehicle)
 
@@ -104,7 +103,6 @@ Colors, leaves, snow and dates are in `sources/data/seasons.js`. The season foll
 - Lightnings (View, Weather)
 - RainLines (View, Weather, Reveal)
 - Snow (View, Weather, Reveal, Tracks)
-- VisualTornado (Tornado)
 - WaterSurface (Weather, View)
 - Benches (Objects)
 - Bricks (Objects)
