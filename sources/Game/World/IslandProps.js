@@ -29,6 +29,8 @@ export class IslandProps
         this.setCareer()
         this.setFurnace()
         this.setBoard()
+        this.setFormation()
+        this.setBridges()
         this.setLanterns()
         this.setRoutes()
         this.setRocks()
@@ -525,6 +527,101 @@ export class IslandProps
         this.addInteractivePoint(this.getFrontPoint(building, 3.4, 1.6), 'Xem thành tựu', () => { this.game.guide.open('achievements') })
     }
 
+    // Eight trigrams around a yin and yang, in the middle of the archipelago. Flat: the way goes through
+    setFormation()
+    {
+        const { builder, materials } = this
+        const { position } = this.game.terrain.islands.steppingItems.find(island => island.formation)
+        const group = new THREE.Group()
+
+        const half = new THREE.Shape()
+        half.absarc(0, 0, 1.7, - Math.PI * 0.5, Math.PI * 0.5, false)
+        half.absarc(0, 0.85, 0.85, Math.PI * 0.5, - Math.PI * 0.5, true)
+        half.absarc(0, - 0.85, 0.85, Math.PI * 0.5, Math.PI * 1.5, false)
+        const halfGeometry = new THREE.ShapeGeometry(half, 24).rotateX(- Math.PI * 0.5)
+
+        builder.addMesh(group, halfGeometry, materials.wall, 0, 0.05, 0)
+        builder.addMesh(group, halfGeometry.clone(), materials.jadeDark, 0, 0.05, 0).rotation.y = Math.PI
+        builder.addMesh(group, new THREE.CircleGeometry(0.26, 16).rotateX(- Math.PI * 0.5), materials.jadeDark, 0, 0.07, 0.85)
+        builder.addMesh(group, new THREE.CircleGeometry(0.26, 16).rotateX(- Math.PI * 0.5), materials.wall, 0, 0.07, - 0.85)
+
+        for(const radius of [ 1.85, 4.6 ])
+            builder.addMesh(group, new THREE.RingGeometry(radius - 0.07, radius + 0.07, 48).rotateX(- Math.PI * 0.5), materials.gold, 0, 0.05, 0)
+
+        for(let i = 0; i < 8; i++)
+        {
+            const mark = new THREE.Group()
+            mark.rotation.y = i / 8 * Math.PI * 2 + Math.PI / 8
+            group.add(mark)
+
+            for(let line = 0; line < 3; line++)
+            {
+                const isBroken = (i >> line) & 1
+                for(const z of isBroken ? [ - 0.45, 0.45 ] : [ 0 ])
+                    builder.addBox(mark, materials.jadeDark, [ 0.26, 0.06, isBroken ? 0.65 : 1.55 ], [ 2.85 + line * 0.5, 0.03, z ])
+            }
+        }
+
+        builder.place(group, position, [ 0.707, 0.707 ])
+    }
+
+    // Stone posts and curbs on both edges of the bridges, not solid. The ground itself comes from Islands.js
+    setBridges()
+    {
+        const { islands } = this.game.terrain
+        const spacing = 2.5
+        this.bridgeLanterns = []
+
+        for(const { width, curve, length } of islands.bridges)
+        {
+            const group = new THREE.Group()
+            const count = Math.round(length / spacing)
+
+            for(const side of [ - 1, 1 ])
+            {
+                let previous = null
+                let rank = 0
+
+                for(let i = 0; i <= count; i++)
+                {
+                    const point = curve.getPointAt(i / count)
+                    const tangent = curve.getTangentAt(i / count)
+                    const x = point.x - tangent.z * side * width
+                    const z = point.z + tangent.x * side * width
+
+                    // Only above the clouds, not across another bridge or path
+                    const outsideX = x - tangent.z * side * 0.6
+                    const outsideZ = z + tangent.x * side * 0.6
+
+                    if(islands.getIslandDistance(x, z) > 0.4 || islands.getPath(outsideX, outsideZ) > 0.05)
+                    {
+                        previous = null
+                        continue
+                    }
+
+                    // A lantern every four posts, alternately on both sides
+                    if(rank++ % 4 === (side > 0 ? 0 : 2))
+                        this.bridgeLanterns.push({ position: new THREE.Vector2(x, z), rotation: Math.atan2(tangent.x * side, tangent.z * side) })
+                    else
+                    {
+                        this.builder.addBox(group, this.materials.stone, [ 0.3, 0.72, 0.3 ], [ x, 0.36, z ]).rotation.y = Math.atan2(- tangent.z, tangent.x)
+                        this.builder.addMesh(group, new THREE.SphereGeometry(0.19, 7, 5), this.materials.stoneDark, x, 0.82, z)
+                    }
+
+                    if(previous)
+                    {
+                        const curb = this.builder.addBox(group, this.materials.stoneDark, [ Math.hypot(x - previous.x, z - previous.z), 0.34, 0.2 ], [ (x + previous.x) * 0.5, 0.02, (z + previous.z) * 0.5 ])
+                        curb.rotation.y = Math.atan2(- (z - previous.z), x - previous.x)
+                    }
+
+                    previous = { x, z }
+                }
+            }
+
+            this.builder.place(group, [ 0, 0 ], [ 1, 0 ])
+        }
+    }
+
     // Lanterns along the paths, on both sides, not solid
     setLanterns()
     {
@@ -563,6 +660,8 @@ export class IslandProps
                 }
             }
         }
+
+        places.push(...this.bridgeLanterns)
 
         // Post with an arm toward the path
         const { paper, metal } = createLantern(1.25)
@@ -635,30 +734,22 @@ export class IslandProps
         this.game.scene.add(fireflies)
     }
 
-    // Lights above the clouds, showing the way from an island to the next ones
+    // Lights above the bridges, showing the way from an island to the next ones
     setRoutes()
     {
-        const routes = [
-            [ 'landing', 'projects' ], [ 'landing', 'career' ], [ 'landing', 'lab' ],
-            [ 'projects', 'achievements' ], [ 'projects', 'career' ],
-            [ 'lab', 'achievements' ],
-        ]
+        const { islands } = this.game.terrain
         const positions = []
-        this.routeLines = []
 
-        for(const [ fromName, toName ] of routes)
+        for(const { curve, length } of islands.bridges)
         {
-            const from = new THREE.Vector2(...this.getIsland(fromName).respawn.position)
-            const to = new THREE.Vector2(...this.getIsland(toName).respawn.position)
-            const count = Math.floor(from.distanceTo(to) / 5)
-            this.routeLines.push(new THREE.Line3(new THREE.Vector3(from.x, 0, from.y), new THREE.Vector3(to.x, 0, to.y)))
+            const count = Math.floor(length / 2.5)
 
             for(let i = 1; i < count; i++)
             {
-                const position = from.clone().lerp(to, i / count)
+                const point = curve.getPointAt(i / count)
 
-                if(this.game.terrain.islands.getShoreDistance(position.x, position.y) < - 3)
-                    positions.push(position)
+                if(islands.getIslandDistance(point.x, point.z) < 0)
+                    positions.push(new THREE.Vector2(point.x, point.z))
             }
         }
 
@@ -691,7 +782,6 @@ export class IslandProps
     setRocks()
     {
         // In the clouds, to feel the speed and dodge
-        // Pairs along the route between the two islands
         const rocks = [
             [ 27, 12, 1.7 ], [ 12, 25, 2.2 ], [ 10, 0, 1.6 ], [ - 4, 12, 1.9 ], [ - 5, - 14, 2.1 ], [ - 18, 0, 1.5 ], [ 3, 7, 0.9 ],
             [ 34, - 4, 2.2 ], [ 51, - 2, 1.6 ], [ 2, 50, 1.8 ], [ - 6, 33, 1.5 ], [ 22, - 48, 1.9 ], [ - 14, - 56, 1.6 ],
@@ -700,10 +790,8 @@ export class IslandProps
 
         for(const [ x, z, radius ] of rocks)
         {
-            // Keep the way clear between islands
-            const position = new THREE.Vector3(x, 0, z)
-
-            if(this.routeLines.some(line => line.closestPointToPoint(position, true, new THREE.Vector3()).distanceTo(position) < radius + 3))
+            // Neither on the islands nor against the bridges
+            if(this.game.terrain.islands.getShoreDistance(x, z) > - radius - 3)
                 continue
 
             const geometry = new THREE.DodecahedronGeometry(radius, 0)

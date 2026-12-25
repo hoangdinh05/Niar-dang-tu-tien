@@ -270,16 +270,10 @@
         cursor pointer
 
         html:not(.is-mode-touch) &:hover
-        html.is-mode-touch &
+            z-index 2000 !important
+
             .name
-                transform scale(1, 1)
-                transition-timing-function cubic-bezier(0.49, 2.2, 0.53, 0.75)
-
-                @media only screen and (max-width 1100px)
-                    transform scale(0.8, 0.8)
-
-                @media only screen and (max-width 520px)
-                    transform scale(0.65, 0.65)
+                background var(--panel-light)
 
         .pin
             --size 20px
@@ -311,7 +305,7 @@
                 bottom calc(100% - 12px)
 
             .name
-                background #000000
+                background var(--panel-dark)
                 text-transform uppercase
                 color #ffffff
                 padding 2px 6px
@@ -319,9 +313,14 @@
                 text-align center
                 box-shadow 0 0 4px #00000077
                 white-space nowrap
-                transform-origin 50% 80%
-                transform scale(0, 0)
-                transition transform 0.3s cubic-bezier(0.65,-1, 0.45, 1)
+                transform-origin 50% 100%
+                transition background 0.15s
+
+                @media only screen and (max-width 1100px)
+                    transform scale(0.8, 0.8)
+
+                @media only screen and (max-width 520px)
+                    transform scale(0.65, 0.65)
 
                 br
                     display none

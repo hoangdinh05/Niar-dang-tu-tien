@@ -115,7 +115,7 @@ export class World
             const scene = this.game.resources[name].scene
             const templates = [...scene.children]
 
-            for(const island of islands.items)
+            for(const island of islands.allItems)
             {
                 if(island.name === 'landing')
                     continue
@@ -154,7 +154,7 @@ export class World
             Math.hypot(child.position.x - island.position[0], child.position.z - island.position[1]) < island.radius * 1.2
         ))
 
-        for(const island of islands)
+        for(const island of this.game.terrain.islands.allItems)
         {
             for(const tree of island.trees.filter(tree => tree.type === type))
             {
