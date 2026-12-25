@@ -24,15 +24,16 @@ export class Grid
 
     setVisual()
     {
+        const { isDemonic } = this.game.alignment
         const lines = [
             // new MeshGridMaterialLine(0x705df2, 1, 0.03, 0.2),
             // new MeshGridMaterialLine(0xffffff, 10, 0.003, 1),
-            new MeshGridMaterialLine('#2fae92', 10, 0.02, 0.2),
-            new MeshGridMaterialLine('#2c5a58', 100, 0.002, 1),
+            new MeshGridMaterialLine(isDemonic ? '#a8324f' : '#2fae92', 10, 0.02, 0.2),
+            new MeshGridMaterialLine(isDemonic ? '#5a2338' : '#2c5a58', 100, 0.002, 1),
         ]
 
         const uvGridMaterial = new MeshGridMaterial({
-            color: 0x0c1e20,
+            color: isDemonic ? 0x190a16 : 0x0c1e20,
             scale: 0.001,
             antialiased: true,
             reference: 'uv', // uv | world

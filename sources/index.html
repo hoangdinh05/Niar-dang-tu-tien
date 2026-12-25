@@ -90,6 +90,15 @@
             </div>
         </button>
 
+        <!-- Path -->
+        <button class="js-alignment-trigger map-trigger alignment-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <svg class="alignment-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6"/><path d="M12 1.4a10.6 10.6 0 0 1 0 21.2 5.3 5.3 0 0 1 0-10.6 5.3 5.3 0 0 0 0-10.6z"/><circle class="light" cx="12" cy="17.3" r="1.7"/><circle class="dark" cx="12" cy="6.7" r="1.7"/></svg>
+                </div>
+            </div>
+        </button>
+
         <!-- Cultivation -->
         <div class="js-cultivation cultivation">
             <button class="js-panel panel" aria-expanded="false" aria-label="Tu vi">
@@ -109,6 +118,20 @@
         </div>
         <div class="js-tribulation-result tribulation-result" role="status"><div class="title"></div><div class="text"></div></div>
 
+        <!-- Comic -->
+        <div class="js-speed-lines speed-lines" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+        <div class="js-comic comic" role="status">
+            <div class="flash"></div>
+            <div class="js-panel panel">
+                <div class="drawing">
+                    <canvas class="js-panel-line panel-line"></canvas>
+                    <canvas class="js-panel-line panel-line"></canvas>
+                    <canvas class="js-brush brush"></canvas>
+                    <div class="words"><div class="js-title title"></div><div class="js-text text"></div></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Menu -->
         <div class="js-menu menu">
 
@@ -125,8 +148,8 @@
 
                 <div class="js-navigation navigation">
 
-                    <!-- Intro -->
-                    <button class="js-navigation-item item" data-name="home">
+                    <!-- Intro, hidden for now: remove "data-disabled" to bring it back -->
+                    <button class="js-navigation-item item" data-name="home" data-disabled>
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/home.svg" loading="lazy">
@@ -387,6 +410,10 @@
                                                         <tr>
                                                             <td><span class="key">X</span></td>
                                                             <td>Đột phá khi đủ linh khí</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Y</span></td>
+                                                            <td>Đổi Chính đạo / Tà đạo</td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">R</span></td>

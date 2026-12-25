@@ -35,6 +35,8 @@ import { InteractivePoints } from './InteractivePoints.js'
 import { Respawns } from './Respawns.js'
 import { Scrolls } from './Scrolls.js'
 import { Seasons } from './Seasons.js'
+import { Alignment } from './Alignment.js'
+import { Comic } from './Comic.js'
 import { Cultivation } from './Cultivation.js'
 import { Tribulation } from './Tribulation.js'
 import { Audio } from './Audio.js'
@@ -86,10 +88,12 @@ export class Game
         this.server = new Server()
         this.ticker = new Ticker()
         this.time = new Time()
+        this.alignment = new Alignment()
         this.dayCycles = new DayCycles()
         this.yearCycles = new YearCycles()
         this.seasons = new Seasons()
         this.inputs = new Inputs([], [ 'intro' ])
+        this.alignment.start()
         this.audio = new Audio()
         this.notifications = new Notifications()
         this.rayCursor = new RayCursor()
@@ -182,6 +186,7 @@ export class Game
         this.scrolls = new Scrolls()
         this.cultivation = new Cultivation()
         this.tribulation = new Tribulation()
+        this.comic = new Comic()
         // this.monitoring = new Monitoring()
         this.world.step(1)
         this.overlay = new Overlay()

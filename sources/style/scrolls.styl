@@ -13,7 +13,7 @@
         padding 28px 40px 36px
         overflow-y auto
         overscroll-behavior contain
-        background radial-gradient(ellipse at top left, #143a38, #0a2226)
+        background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
 
         @media only screen and (max-width 520px)
             padding 18px 18px 24px
@@ -99,7 +99,7 @@
             margin-bottom 8px
             overflow hidden
             border 1px solid alpha(#ffe3a3, 0.45)
-            background #1d5a52
+            background var(--back-mid)
 
             img
                 display block
@@ -130,7 +130,7 @@
         .photo
             aspect-ratio 1
             overflow hidden
-            background #1d5a52
+            background var(--back-mid)
 
             img
                 display block
@@ -170,7 +170,7 @@
                 right 0
 
             html:not(.is-mode-touch) &:hover
-                background #1d5a52
+                background var(--back-mid)
 
     .photo-footer
         display flex
@@ -199,11 +199,11 @@
                 top 7px
                 width 10px
                 height 10px
-                background #6ff0cd
+                background var(--accent-mid)
                 transform rotate(45deg)
 
             .realm
-                color #6ff0cd
+                color var(--accent-mid)
                 font-size 0.85rem
 
             .details

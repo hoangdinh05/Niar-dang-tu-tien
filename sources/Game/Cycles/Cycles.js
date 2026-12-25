@@ -79,6 +79,16 @@ export class Cycles
         return []
     }
 
+    // To be extended
+    getIntervalProgress(progress)
+    {
+        return progress
+    }
+
+    adjustProperty(key, property)
+    {
+    }
+
     setKeyframes()
     {
         const keyframesDescriptions = this.getKeyframesDescriptions()
@@ -166,9 +176,10 @@ export class Cycles
         })
 
         // Test interval events
+        const intervalProgress = this.getIntervalProgress(newProgress)
         this.intervalEvents.forEach((intervalEvent) =>
         {
-            const inInterval = newProgress > intervalEvent.startProgress && newProgress < intervalEvent.endProgress
+            const inInterval = intervalProgress > intervalEvent.startProgress && intervalProgress < intervalEvent.endProgress
 
             if(inInterval && !intervalEvent.inInterval)
             {
@@ -238,6 +249,8 @@ export class Cycles
                     property.value.lerpColors(stepPrevious.properties[key], stepNext.properties[key], mixRatio)
                 else if(property.type === 'number')
                     property.value = lerp(stepPrevious.properties[key], stepNext.properties[key], mixRatio)
+
+                this.adjustProperty(key, property)
 
                 if(this.override.strength > 0 && property.overrideValue !== null)
                 {

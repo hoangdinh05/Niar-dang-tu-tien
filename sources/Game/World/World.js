@@ -20,6 +20,7 @@ import { RainLines } from './RainLines.js'
 import { Confetti } from './Confetti.js'
 import { Intro } from './Intro.js'
 import { SwordRider } from './SwordRider.js'
+import { Companion } from './Companion.js'
 import { CloudSea } from './CloudSea.js'
 import { Builder } from './Builder.js'
 import { IslandProps } from './IslandProps.js'
@@ -57,6 +58,7 @@ export class World
             const resources = this.game.resources
 
             this.swordRider = new SwordRider()
+            this.companion = new Companion()
             this.floor = new Floor()
             this.cloudSea = new CloudSea()
             this.grass = new Grass()

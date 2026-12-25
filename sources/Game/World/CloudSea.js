@@ -41,6 +41,8 @@ export class CloudSea
         this.wakeStrength = uniform(0.75)
         this.colorLow = uniform(color('#6fbfb1'))
         this.colorHigh = uniform(color('#ffffff'))
+        this.colorLowDemonic = uniform(color('#30194a'))
+        this.colorHighDemonic = uniform(color('#94597f'))
 
         // Trail of the sword, only known around the player
         this.wakeNode = Fn(([ position ]) =>
@@ -112,6 +114,9 @@ export class CloudSea
 
         const colorNode = Fn(() =>
         {
+            const { strength } = this.game.alignment
+            const colorLow = mix(this.colorLow, this.colorLowDemonic, strength)
+            const colorHigh = mix(this.colorHigh, this.colorHighDemonic, strength)
             const puff = this.puffNode(positionWorld.xz)
             const wake = this.wakeNode(positionWorld.xz)
             const depth = this.game.terrain.terrainNode(positionWorld.xz).b
@@ -122,10 +127,10 @@ export class CloudSea
                 .add(smoothstep(0.48, 0.54, height).mul(0.35))
                 .add(smoothstep(0.66, 0.7, height).mul(0.25))
 
-            const finalColor = mix(this.colorLow, this.colorHigh, steps)
+            const finalColor = mix(colorLow, colorHigh, steps)
 
             // Brighter against the shores
-            return mix(this.colorHigh, finalColor, smoothstep(0.3, 0.75, depth))
+            return mix(colorHigh, finalColor, smoothstep(0.3, 0.75, depth))
         })()
 
         const material = new MeshDefaultMaterial({

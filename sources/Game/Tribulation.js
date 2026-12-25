@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu'
-import { color, float, Fn, positionLocal, smoothstep, uniform, uv, vec4 } from 'three/tsl'
+import { color, float, Fn, positionLocal, smoothstep, texture, uniform, uv, vec4 } from 'three/tsl'
 import { alea } from 'seedrandom'
 import gsap from 'gsap'
 import { Game } from './Game.js'
+import { createFormationTexture } from './Geometries/FormationTexture.js'
 import { stages, shield } from '../data/cultivation.js'
 
 /**
@@ -95,6 +96,32 @@ export class Tribulation
         this.pillar.mesh.visible = false
         this.pillar.mesh.renderOrder = 3
         this.game.scene.add(this.pillar.mesh)
+
+        // Formation spreading on the ground
+        this.burst = { strength: uniform(0) }
+        const burstMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, depthTest: false })
+        burstMaterial.fog = false
+        const formation = texture(createFormationTexture('core'), uv()).r
+        burstMaterial.outputNode = vec4(this.pillar.color.mul(1.7), formation.mul(this.burst.strength))
+        this.burst.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(- Math.PI * 0.5), burstMaterial)
+        this.burst.mesh.visible = false
+        this.burst.mesh.renderOrder = 2
+        this.game.scene.add(this.burst.mesh)
+    }
+
+    get isIdle()
+    {
+        return this.state === Tribulation.IDLE
+    }
+
+    spreadFormation(x, z)
+    {
+        const { mesh, strength } = this.burst
+        mesh.position.set(x, 0.12, z)
+        mesh.visible = true
+        gsap.fromTo(mesh.scale, { x: 0.5, y: 1, z: 0.5 }, { x: 7.5, z: 7.5, duration: 1.4, ease: 'power3.out', overwrite: true })
+        gsap.fromTo(mesh.rotation, { y: 0 }, { y: 1.6, duration: 5, ease: 'power2.out', overwrite: true })
+        gsap.fromTo(strength, { value: 1 }, { value: 0, delay: 2.2, duration: 2, overwrite: true, onComplete: () => { mesh.visible = false } })
     }
 
     start()
@@ -117,7 +144,7 @@ export class Tribulation
         this.updateShields()
         this.element.classList.add('is-visible')
         document.documentElement.classList.add('is-tribulation')
-        this.showResult('Độ kiếp', 'Né những vòng sáng dưới chân')
+        this.game.comic.splash({ title: 'Độ Kiếp', text: 'Né những vòng sáng dưới chân', color: '#8f5bff' })
 
         this.game.weather.override.start({ humidity: 0.95, electricField: 0, clouds: 1, wind: 1 }, 3)
         this.game.dayCycles.override.start(
@@ -245,9 +272,13 @@ export class Tribulation
         {
             cultivation.succeed()
             this.failures = 0
-            this.showResult('Đột phá!', `Bước vào cảnh giới ${cultivation.stage.name}`)
 
-            this.pillar.color.value.set(world.swordRider.getLight().edge)
+            const { edge } = world.swordRider.getLight()
+            this.game.comic.splash({ title: cultivation.stage.name, text: 'Đột phá thành công', color: edge })
+            this.game.time.bulletTime.activate(0.7)
+            this.spreadFormation(position.x, position.z)
+
+            this.pillar.color.value.set(edge)
             this.pillar.mesh.visible = true
             gsap.fromTo(this.pillar.strength, { value: 0 }, { value: 1, duration: 0.5, overwrite: true })
             gsap.to(this.pillar.strength, { value: 0, delay: 2.6, duration: 1.6, onComplete: () => { this.pillar.mesh.visible = false } })
@@ -263,7 +294,7 @@ export class Tribulation
         this.state = Tribulation.ENDING
         const loss = this.game.cultivation.fail()
         this.failures++
-        this.showResult('Độ kiếp thất bại', `Mất ${loss} linh khí, gom lại rồi thử tiếp nhé`)
+        this.game.comic.splash({ title: 'Thất Bại', text: `Mất ${loss} linh khí, gom lại rồi thử tiếp nhé`, color: '#7f8aa3', broken: true })
         this.end(1)
     }
 

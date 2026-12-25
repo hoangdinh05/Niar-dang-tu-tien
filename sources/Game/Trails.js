@@ -23,7 +23,7 @@ const getRotationMatrix = Fn(([u, v]) =>
 
 export class Trails
 {
-    constructor({ colors = null, emissive = 5 } = {})
+    constructor({ colors = null, emissive = 5, taper = 0 } = {})
     {
         this.game = Game.getInstance()
         this.gradientTexture = colors ? this.createGradientTexture(colors) : this.game.materials.gradientTexture
@@ -41,6 +41,8 @@ export class Trails
         this.distanceThrottle = 0.4
         this.emissiveMultiplier = uniform(emissive)
         this.fresnelOffset = uniform(0.25)
+        this.thickness = uniform(1)
+        this.taper = uniform(taper) // 1 for a pointed end
         this.decay = 0.2
         this.items = []
 
@@ -140,7 +142,7 @@ export class Trails
             const rotationMatrix = getRotationMatrix(direction, vec3(0, 0, -1))
 
             // Rotated position
-            const basePosition = vec3(positionGeometry.x, positionGeometry.y, 0)
+            const basePosition = vec3(positionGeometry.x, positionGeometry.y, 0).mul(this.thickness).mul(ratio.mul(this.taper).oneMinus())
             const rotatedPoint = rotationMatrix.mul(basePosition)
 
             // Normal

@@ -26,13 +26,14 @@ export class Seasons
         this.forcedName = this.names.includes(saved) ? saved : null
         this.name = this.forcedName ?? this.automaticName
 
-        for(const name in this.current.colors)
+        for(const name in this.palette)
         {
-            const value = this.current.colors[name]
+            const value = this.palette[name]
             this.colors[name] = Array.isArray(value) ? value.map(_value => uniform(color(_value))) : uniform(color(value))
         }
 
         this.game.yearCycles.override.start(this.current.year, 0)
+        this.game.alignment.events.on('change', () => { this.updateColors() })
 
         this.game.ticker.events.on('tick', () =>
         {
@@ -43,6 +44,11 @@ export class Seasons
     get current()
     {
         return seasons[this.name]
+    }
+
+    get palette()
+    {
+        return this.game.alignment.isDemonic ? this.game.alignment.palette : this.current.colors
     }
 
     get label()
@@ -69,17 +75,7 @@ export class Seasons
 
         this.game.yearCycles.override.start(this.current.year, 0)
 
-        for(const colorName in this.colors)
-        {
-            const uniforms = [ this.colors[colorName] ].flat()
-            const values = [ this.current.colors[colorName] ].flat()
-
-            uniforms.forEach((_uniform, index) =>
-            {
-                const { r, g, b } = new THREE.Color(values[index])
-                gsap.to(_uniform.value, { r, g, b, duration: 2, overwrite: true })
-            })
-        }
+        this.updateColors()
 
         // Do not wait for the weather
         const { snow } = this.game.world
@@ -87,6 +83,21 @@ export class Seasons
             gsap.to(snow.elevation, { value: this.current.snow, duration: 2, overwrite: true })
 
         this.events.trigger('change')
+    }
+
+    updateColors()
+    {
+        for(const colorName in this.colors)
+        {
+            const uniforms = [ this.colors[colorName] ].flat()
+            const values = [ this.palette[colorName] ].flat()
+
+            uniforms.forEach((_uniform, index) =>
+            {
+                const { r, g, b } = new THREE.Color(values[index])
+                gsap.to(_uniform.value, { r, g, b, duration: 2, overwrite: true })
+            })
+        }
     }
 
     // White on what looks up
@@ -104,7 +115,7 @@ export class Seasons
     update()
     {
         if(this.game.world?.builder) // The world comes after the loading
-            this.festive.value = this.name === 'tet' ? this.game.world.builder.night.value : 0
+            this.festive.value = this.name === 'tet' && !this.game.alignment.isDemonic ? this.game.world.builder.night.value : 0
 
         if(this.game.world?.snow)
             this.snow.value = remapClamp(this.game.world.snow.elevation.value, - 0.6, 0, 0, 0.95)

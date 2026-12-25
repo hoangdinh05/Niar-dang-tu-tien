@@ -7,7 +7,7 @@ import { remapClamp } from '../utilities/maths.js'
 
 /**
  * Tết: fireworks at night, couplets on the gate and kumquat trees
- * Trung thu: big moon with its reflection on the clouds and star lanterns
+ * Trung thu: big moon with its reflection on the clouds and star lanterns. The moon is also there, in red, on the demonic path
  * Built the first time they are needed
  */
 export class Festivals
@@ -34,10 +34,18 @@ export class Festivals
 
             if(this.midAutumn)
                 this.midAutumn.group.visible = name === 'midAutumn'
+
+            const hasMoon = name === 'midAutumn' || this.game.alignment.isDemonic
+            if(hasMoon && !this.moon)
+                this.setMoon()
+
+            if(this.moon)
+                this.moon.group.visible = hasMoon
         }
 
         change()
         this.game.seasons.events.on('change', change)
+        this.game.alignment.events.on('change', change)
 
         this.game.ticker.events.on('tick', () =>
         {
@@ -201,11 +209,10 @@ export class Festivals
         this.midAutumn = { group: new THREE.Group() }
         this.game.scene.add(this.midAutumn.group)
 
-        this.setMoon()
         this.setStarLanterns()
     }
 
-    createMoonTexture()
+    createMoonTexture(isRed = false)
     {
         const size = 512
         const canvas = document.createElement('canvas')
@@ -219,26 +226,29 @@ export class Festivals
             context.fill()
         }
 
-        context.fillStyle = '#fff3c4'
+        context.fillStyle = isRed ? '#ff4a4a' : '#fff3c4'
         context.fillRect(0, 0, size, size)
 
-        const rng = new alea('moon')
-        context.fillStyle = '#f7dc97'
+        const rng = new alea(isRed ? 'red moon' : 'moon')
+        context.fillStyle = isRed ? '#c9203a' : '#f7dc97'
         for(let i = 0; i < 16; i++)
             circle(rng(), rng(), 0.03 + rng() * 0.07)
 
         // The jade rabbit and its mortar
-        context.fillStyle = '#d8a850'
-        circle(0.5, 0.62, 0.15, 0.12)       // Body
-        circle(0.6, 0.45, 0.085, 0.075)     // Head
-        circle(0.555, 0.31, 0.028, 0.1, - 0.25)
-        circle(0.625, 0.3, 0.028, 0.1, 0.1)
-        circle(0.36, 0.6, 0.045)            // Tail
-        circle(0.55, 0.74, 0.12, 0.035)
-        circle(0.655, 0.57, 0.07, 0.024, 0.3)
-        context.fillRect(0.7 * size, 0.62 * size, 0.13 * size, 0.13 * size)
-        context.fillRect(0.68 * size, 0.6 * size, 0.17 * size, 0.03 * size)
-        context.fillRect(0.75 * size, 0.42 * size, 0.026 * size, 0.2 * size)
+        if(!isRed)
+        {
+            context.fillStyle = '#d8a850'
+            circle(0.5, 0.62, 0.15, 0.12)       // Body
+            circle(0.6, 0.45, 0.085, 0.075)     // Head
+            circle(0.555, 0.31, 0.028, 0.1, - 0.25)
+            circle(0.625, 0.3, 0.028, 0.1, 0.1)
+            circle(0.36, 0.6, 0.045)            // Tail
+            circle(0.55, 0.74, 0.12, 0.035)
+            circle(0.655, 0.57, 0.07, 0.024, 0.3)
+            context.fillRect(0.7 * size, 0.62 * size, 0.13 * size, 0.13 * size)
+            context.fillRect(0.68 * size, 0.6 * size, 0.17 * size, 0.03 * size)
+            context.fillRect(0.75 * size, 0.42 * size, 0.026 * size, 0.2 * size)
+        }
 
         const moonTexture = new THREE.CanvasTexture(canvas)
         moonTexture.colorSpace = THREE.SRGBColorSpace
@@ -247,34 +257,40 @@ export class Festivals
 
     setMoon()
     {
-        const { group } = this.midAutumn
+        const group = new THREE.Group()
+        this.moon = { group }
+        this.game.scene.add(group)
+
         const { night } = this.builder
+        const { strength } = this.game.alignment
         const map = this.createMoonTexture()
+        const redMap = this.createMoonTexture(true)
+        const moonColor = position => mix(texture(map, position).rgb, texture(redMap, position).rgb, strength)
 
         // Rising from the clouds, in the middle of the archipelago
         const radius = 5.5
-        this.midAutumn.moon = new THREE.Group()
-        this.midAutumn.moon.position.set(16, 3.4, - 7)
-        group.add(this.midAutumn.moon)
+        this.moon.disc = new THREE.Group()
+        this.moon.disc.position.set(16, 3.4, - 7)
+        group.add(this.moon.disc)
 
         const moonMaterial = new THREE.MeshBasicNodeMaterial()
         moonMaterial.fog = false
-        moonMaterial.outputNode = vec4(texture(map, uv()).rgb.mul(mix(1, 0.95, night)), 1)
-        this.midAutumn.moon.add(new THREE.Mesh(new THREE.CircleGeometry(radius, 64), moonMaterial))
+        moonMaterial.outputNode = vec4(moonColor(uv()).mul(mix(1, 0.95, night)), 1)
+        this.moon.disc.add(new THREE.Mesh(new THREE.CircleGeometry(radius, 64), moonMaterial))
 
         const haloMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
         haloMaterial.fog = false
         haloMaterial.outputNode = Fn(() =>
         {
             const distance = uv().sub(0.5).length().mul(2)
-            return vec4(color('#ffdf8a'), smoothstep(1, 0.3, distance).pow(2).mul(mix(0.15, 0.32, night)))
+            return vec4(mix(color('#ffdf8a'), color('#ff2f45'), strength), smoothstep(1, 0.3, distance).pow(2).mul(mix(0.15, 0.32, night)))
         })()
         const halo = new THREE.Mesh(new THREE.PlaneGeometry(radius * 5, radius * 5), haloMaterial)
         halo.position.z = - 0.1
         halo.renderOrder = 2
-        this.midAutumn.moon.add(halo)
+        this.moon.disc.add(halo)
 
-        this.midAutumn.reflectionStrength = uniform(1)
+        this.moon.reflectionStrength = uniform(1)
 
         // Reflection on the clouds: follows the view, like a real one
         const reflectionMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
@@ -284,13 +300,13 @@ export class Festivals
             const wave = texture(this.game.noises.perlin, uv().mul(vec2(0.5, 1.4)).add(vec2(time.mul(0.012), time.mul(0.02)))).r.sub(0.5)
             const newUv = uv().add(vec2(wave.mul(0.16), wave.mul(0.04)))
             const distance = newUv.sub(0.5).length().mul(2.6) // Room for the waves inside of the plane
-            const alpha = smoothstep(1, 0.88, distance).mul(0.5).add(smoothstep(1.2, 0.6, distance).mul(0.08)).mul(night).mul(this.midAutumn.reflectionStrength)
-            return vec4(texture(map, newUv.sub(0.5).mul(1.3).add(0.5)).rgb, alpha)
+            const alpha = smoothstep(1, 0.88, distance).mul(0.5).add(smoothstep(1.2, 0.6, distance).mul(0.08)).mul(night).mul(this.moon.reflectionStrength)
+            return vec4(moonColor(newUv.sub(0.5).mul(1.3).add(0.5)), alpha)
         })()
-        this.midAutumn.reflection = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), reflectionMaterial)
-        this.midAutumn.reflection.rotation.set(- Math.PI * 0.5, 0, Math.PI * 0.25)
-        this.midAutumn.reflection.renderOrder = 1
-        group.add(this.midAutumn.reflection)
+        this.moon.reflection = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), reflectionMaterial)
+        this.moon.reflection.rotation.set(- Math.PI * 0.5, 0, Math.PI * 0.25)
+        this.moon.reflection.renderOrder = 1
+        group.add(this.moon.reflection)
     }
 
     // "Đèn ông sao" floating along the shores
@@ -389,19 +405,22 @@ export class Festivals
         }
         else if(name === 'midAutumn')
         {
-            const { moon, reflection, stars } = this.midAutumn
-            const { focusPoint, camera } = this.game.view
-
-            moon.quaternion.copy(camera.quaternion)
-            // One moon at a time on the screen
-            this.midAutumn.reflectionStrength.value = remapClamp(Math.hypot(focusPoint.position.x - moon.position.x, focusPoint.position.z - moon.position.z), 22, 30, 0, 1)
-            reflection.position.set(focusPoint.position.x - 9, this.game.water.surfaceElevation + 0.3, focusPoint.position.z - 3)
-
-            for(const star of stars)
+            for(const star of this.midAutumn.stars)
             {
                 star.lantern.position.y = star.y + Math.sin(this.time * 1.1 + star.offset) * 0.18
                 star.lantern.rotation.y = Math.PI * 0.25 + Math.sin(this.time * 0.6 + star.offset) * 0.5
             }
+        }
+
+        if(this.moon?.group.visible)
+        {
+            const { disc, reflection } = this.moon
+            const { focusPoint, camera } = this.game.view
+
+            disc.quaternion.copy(camera.quaternion)
+            // One moon at a time on the screen
+            this.moon.reflectionStrength.value = remapClamp(Math.hypot(focusPoint.position.x - disc.position.x, focusPoint.position.z - disc.position.z), 22, 30, 0, 1)
+            reflection.position.set(focusPoint.position.x - 9, this.game.water.surfaceElevation + 0.3, focusPoint.position.z - 3)
         }
     }
 }

@@ -52,7 +52,7 @@ export class ClosingManager
                 }
                 else
                 {
-                    this.game.menu.open('home')
+                    this.game.menu.open()
                 }
             }
         })

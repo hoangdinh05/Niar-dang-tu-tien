@@ -1,3 +1,30 @@
+// Jade, then the demonic path
+:root
+    --panel-dark #0b3d42
+    --panel-light #1c8f79
+    --accent #7dffd9
+    --back-dark #0a2226
+    --back-light #143a38
+    --accent-soft #bff3e2
+    --back-mid #1d5a52
+    --accent-mid #6ff0cd
+    --accent-strong #3fdcb4
+    --accent-pale #a9ffe6
+    --track #06282b
+
+html.is-demonic
+    --panel-dark #2a0b26
+    --panel-light #a3203f
+    --accent #ff8a94
+    --back-dark #160a1c
+    --back-light #40142f
+    --accent-soft #ffd0d4
+    --back-mid #6b1c3c
+    --accent-mid #ff6f80
+    --accent-strong #ff4d63
+    --accent-pale #ffc2c8
+    --track #1a0716
+
 
 *
     box-sizing border-box
@@ -46,7 +73,7 @@ body
             cursor grabbing
 
 html
-    background radial-gradient(farthest-side at 0 0, #143a38, #0a2226)
+    background radial-gradient(farthest-side at 0 0, var(--back-light), var(--back-dark))
     font-size 20px
     touch-action manipulation // Prevents double tap zoom
 
@@ -205,13 +232,13 @@ a.button
     &.is-valide
         button
             cursor pointer
-            border-color #bff3e2
-            color #bff3e2
+            border-color var(--accent-soft)
+            color var(--accent-soft)
 
             &.has-icon
                 svg
                     *
-                        stroke #bff3e2
+                        stroke var(--accent-soft)
 
     .input-text
         padding 0 15px 0 5px
@@ -279,7 +306,7 @@ a.button
             left 8px
             width 350px
             height 240px
-            background radial-gradient(ellipse at top left, #143a38, #0a2226)
+            background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
             border-radius 8px 8px 0 0
             border 1px solid #767676
             border-bottom none

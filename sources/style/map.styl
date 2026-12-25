@@ -36,7 +36,7 @@
         left 0
         width calc(100% + var(--hover-translate))
         height 100%
-        background radial-gradient(ellipse at top right, #1c8f79, #0b3d42)
+        background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
         transition transform 0.15s 0.15s
 
         html.input-filter-menu &,
@@ -81,7 +81,7 @@
     max-width 100vmin
     max-height 100vmin
     aspect-ratio 1 / 1
-    background radial-gradient(ellipse at top left, #143a38, #0a2226)
+    background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
     -webkit-user-select none
     -moz-user-select none
     user-select none
@@ -134,7 +134,7 @@
             right 0
             width 100%
             height calc(100% + var(--hover-translate))
-            background radial-gradient(ellipse at top right, #1c8f79, #0b3d42)
+            background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
             transition transform 0.15s
 
             &::after
@@ -290,7 +290,7 @@
             width var(--size)
             height var(--size)
             background #ffffff
-            border 4px solid #143a38
+            border 4px solid var(--back-light)
             transform rotate(45deg)
             box-shadow 0 0 4px #143a3877
 
@@ -328,3 +328,23 @@
                     
                     @media only screen and (max-width 520px)
                         display initial
+
+.alignment-trigger
+    top 120px
+
+    .alignment-icon
+        width 26px
+        height 26px
+        fill #ffffff
+
+        circle:first-child
+            fill none
+            stroke #ffffff
+            stroke-width 1.6
+
+        .light
+            fill var(--panel-dark)
+
+    html.is-demonic &
+        .alignment-icon
+            transform rotate(180deg)

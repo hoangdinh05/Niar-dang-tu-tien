@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu'
-import { color, Fn, uniform, vec4 } from 'three/tsl'
+import { atan, color, Fn, mix, positionGeometry, smoothstep, step, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Game } from '../Game.js'
 import { Track } from '../Tracks.js'
 import { Trails } from '../Trails.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { lights as demonicLights } from '../../data/alignment.js'
 
 // Light of the sword, unlocked with achievements (names are the ones of the rewards in index.html)
 const lights = {
@@ -13,7 +14,7 @@ const lights = {
     gold:    { edge: '#ffb61f', trail: [ '#ffffff', '#ffd25a', '#7a4300' ] },
     crimson: { edge: '#ff3d3d', trail: [ '#ffffff', '#ff6a5a', '#6e0a18' ] },
     violet:  { edge: '#a24dff', trail: [ '#ffffff', '#c08aff', '#38107a' ] },
-    divine:  { edge: '#ffe9a8', trail: [ '#ffffff', '#fff0b8', '#b06a1e' ] },
+    divine:  { edge: '#ffe9a8', flame: '#ffa41f', trail: [ '#ffffff', '#fff0b8', '#b06a1e' ] },
     ink:     { edge: '#1c2529', trail: [ '#9fb2b6', '#33424a', '#05090b' ] },
 }
 
@@ -40,6 +41,7 @@ export class SwordRider
         this.setRider()
         this.setTrails()
         this.setAura()
+        this.setSwordQi()
         this.setLight()
         this.setScreenPosition()
 
@@ -47,7 +49,7 @@ export class SwordRider
         {
             if(child.isMesh)
             {
-                child.castShadow = child.material !== this.materials.glow
+                child.castShadow = child.material instanceof MeshDefaultMaterial
                 child.receiveShadow = true
             }
         })
@@ -60,21 +62,21 @@ export class SwordRider
 
     setMaterials()
     {
-        const create = (value) => new MeshDefaultMaterial({
-            colorNode: color(value),
+        const create = (value, demonicValue = value) => new MeshDefaultMaterial({
+            colorNode: mix(color(value), color(demonicValue), this.game.alignment.strength),
             hasLightBounce: false,
             hasWater: false,
         })
 
         this.materials = {
-            robe: create('#f3f1e6'),
-            jade: create('#2fa58e'),
-            jadeDark: create('#12625a'),
+            robe: create('#f3f1e6', '#262031'),
+            jade: create('#2fa58e', '#c4283f'),
+            jadeDark: create('#12625a', '#640f28'),
             gold: create('#e8b64c'),
-            red: create('#d8402f'),
+            red: create('#d8402f', '#ff3347'),
             skin: create('#ffcfae'),
-            hair: create('#1d2430'),
-            steel: create('#d5efe8'),
+            hair: create('#1d2430', '#0d0a12'),
+            steel: create('#d5efe8', '#5b4f70'),
         }
 
         this.lightColor = uniform(color(lights.jade.edge))
@@ -241,17 +243,19 @@ export class SwordRider
         this.trails = {}
         this.trails.instance = new Trails({
             colors: [ '#ffffff', '#5dffd0', '#00584f' ],
-            emissive: 3
+            emissive: 1.8,
+            taper: 0.95
         })
         this.trails.items = []
 
-        for(const z of [ - 0.3, 0.3 ])
+        // The outer ones come with the higher realms
+        for(const z of [ - 0.3, 0.3, - 0.95, 0.95 ])
         {
             const reference = new THREE.Object3D()
             reference.position.set(- 1.1, 0, z)
             this.sword.add(reference)
 
-            this.trails.items.push({ reference, trail: this.trails.instance.create() })
+            this.trails.items.push({ reference, trail: this.trails.instance.create(), isOuter: Math.abs(z) > 0.5 })
         }
 
         // Print left in the clouds
@@ -264,6 +268,9 @@ export class SwordRider
         const { rewards } = this.game.achievements
         const name = rewards.current === rewards.default ? this.game.cultivation.stage.light : rewards.current.name
 
+        if(rewards.current === rewards.default && this.game.alignment.isDemonic)
+            return demonicLights[name] ?? demonicLights.jade
+
         return lights[name] ?? lights.jade
     }
 
@@ -274,11 +281,14 @@ export class SwordRider
             const light = this.getLight()
 
             this.lightColor.value.set(light.edge)
+            this.qi.color.value.set(light.flame ?? light.edge)
             this.trails.instance.setColors(light.trail)
+            this.trails.instance.thickness.value = 1 + this.game.cultivation.realm * 0.14
         }
 
         update()
         this.game.achievements.events.on('rewardActiveChange', update)
+        this.game.alignment.events.on('change', update)
         this.game.cultivation.events.on('change', () =>
         {
             update()
@@ -333,6 +343,80 @@ export class SwordRider
         this.aura.halo.visible = realm >= 1
         this.aura.core.visible = realm >= 2
         this.aura.swords.forEach((sword, index) => { sword.visible = index < this.aura.swordsCount })
+    }
+
+    // "Kiếm khí": flames behind the sword when boosting, longer with the realm, and a crescent in front of it for the last ones
+    setSwordQi()
+    {
+        this.qi = { group: new THREE.Group(), strength: uniform(0), color: uniform(color('#ffffff')) }
+        this.qi.group.position.set(- 0.5, 0, 0)
+        this.qi.group.visible = false
+        this.sword.add(this.qi.group)
+
+        const { strength } = this.qi
+        const time = this.game.ticker.elapsedScaledUniform
+
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        material.fog = false
+        material.outputNode = Fn(() =>
+        {
+            const progress = uv().x // From the end of the flames to the sword
+            const across = uv().y.sub(0.5).abs().mul(2)
+            const noise = texture(this.game.noises.perlin, vec2(progress.mul(0.55).add(time.mul(0.85)), uv().y.mul(0.7))).r.sub(0.5)
+            const width = progress.pow(0.75).mul(smoothstep(1, 0.86, progress).mul(0.45).add(0.55)).mul(0.66)
+            const flame = width.add(noise.mul(0.62)).sub(progress.oneMinus().pow(3).mul(0.3)).sub(across)
+
+            // Flat steps, like ink
+            const alpha = step(0, flame).mul(0.55).add(step(0.16, flame).mul(0.45))
+            const finalColor = mix(this.qi.color, vec4(1).rgb, step(0.5, flame).mul(0.85)).mul(1.3)
+
+            return vec4(finalColor, alpha.mul(smoothstep(0, 0.3, progress)).mul(strength))
+        })()
+
+        const geometry = new THREE.PlaneGeometry(1, 1).translate(- 0.5, 0, 0)
+        for(const [ rotation, width ] of [ [ - Math.PI * 0.5, 1 ], [ 0, 0.55 ] ])
+        {
+            const mesh = new THREE.Mesh(geometry, material)
+            mesh.rotation.x = rotation
+            mesh.scale.y = width
+            mesh.renderOrder = 2
+            this.qi.group.add(mesh)
+        }
+
+        // Crescent
+        const crescentMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        crescentMaterial.fog = false
+        crescentMaterial.outputNode = Fn(() =>
+        {
+            const angle = atan(positionGeometry.y, positionGeometry.x).abs().div(1.25)
+            const radius = positionGeometry.xy.length().sub(1.7).div(0.55)
+            const thickness = angle.oneMinus().max(0).pow(0.7)
+            const alpha = step(radius.oneMinus(), thickness) // Thin toward the ends
+            return vec4(mix(this.qi.color, vec4(1).rgb, step(0.72, radius)).mul(1.5), alpha.mul(strength).mul(0.85))
+        })()
+        this.qi.crescent = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.25, 32, 1, - 1.25, 2.5), crescentMaterial)
+        this.qi.crescent.rotation.x = - Math.PI * 0.5
+        this.qi.crescent.position.x = 1.1
+        this.qi.crescent.renderOrder = 2
+        this.sword.add(this.qi.crescent)
+    }
+
+    updateSwordQi()
+    {
+        const { realm } = this.game.cultivation
+        const strength = this.boost * this.speedRatio
+        const isVisible = strength > 0.03
+
+        this.qi.group.visible = isVisible
+        this.qi.crescent.visible = isVisible && realm >= 3
+
+        if(!isVisible)
+            return
+
+        this.qi.strength.value = strength
+        this.qi.group.scale.set((4.2 + realm * 1.7) * strength, 1, 1.7 + realm * 0.4)
+        this.qi.group.scale.y = this.qi.group.scale.z
+        this.qi.crescent.scale.setScalar(0.9 + realm * 0.08 + Math.sin(this.time * 22) * 0.025)
     }
 
     setScreenPosition()
@@ -404,8 +488,10 @@ export class SwordRider
         for(const item of this.trails.items)
         {
             item.reference.getWorldPosition(item.trail.position)
-            item.trail.alpha = Math.max(this.boost, clamp(this.speedRatio * 2 - 0.4, 0, 0.35))
+            item.trail.alpha = item.isOuter ? (this.game.cultivation.realm >= 2 ? this.boost * 0.7 : 0) : Math.max(this.boost, clamp(this.speedRatio * 2 - 0.4, 0, 0.35))
         }
+
+        this.updateSwordQi()
 
         // Wake
         this.wake.update(physicalVehicle.position, physicalVehicle.position.y < 1.5)

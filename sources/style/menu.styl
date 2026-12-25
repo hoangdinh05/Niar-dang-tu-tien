@@ -37,7 +37,7 @@
         left 0
         width calc(100% + var(--hover-translate))
         height 100%
-        background radial-gradient(ellipse at top right, #1c8f79, #0b3d42)
+        background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
         transition transform 0.15s 0.15s
 
         html.input-filter-menu &,
@@ -106,7 +106,7 @@
         opacity 1
 
     *::selection
-        color #143a38
+        color var(--back-light)
         background-color #ffffff
 
     .inner
@@ -141,7 +141,7 @@
         display flex
         align-items center
         justify-content center
-        background radial-gradient(ellipse at top left, #143a38, #0a2226)
+        background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
 
         @media only screen and (orientation portrait)
             width auto
@@ -188,7 +188,7 @@
     .contents
         position relative
         width 50%
-        background radial-gradient(ellipse at top left, #143a38, #0a2226)
+        background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
         overflow hidden
 
         @media only screen and (orientation portrait)
@@ -202,7 +202,7 @@
             left 0
             width calc(100% + 20px)
             height 100%
-            background radial-gradient(ellipse at top left, #143a38, #0a2226)
+            background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
             opacity 0
             pointer-events none
             overflow-x hidden
@@ -286,7 +286,7 @@
                 left 0
                 width 100%
                 height calc(100% + var(--hover-translate))
-                background radial-gradient(ellipse at top right, #143a38, #0a2226)
+                background radial-gradient(ellipse at top right, var(--back-light), var(--back-dark))
                 transition transform 0.15s
 
                 &::after
@@ -311,7 +311,7 @@
                     right 3px
                     bottom var(--hover-translate)
                     left 3px
-                    color #bff3e2
+                    color var(--accent-soft)
                     opacity 0.55
 
     /**
@@ -354,7 +354,7 @@
             right 0
             width 100%
             height calc(100% + var(--hover-translate))
-            background radial-gradient(ellipse at top right, #1c8f79, #0b3d42)
+            background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
             transition transform 0.15s
 
             &::after

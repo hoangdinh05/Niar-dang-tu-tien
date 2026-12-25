@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Cycles } from './Cycles.js'
+import { lerp } from '../utilities/maths.js'
 
 const presets = {
     day:   { revealColor: new THREE.Color('#5fffd0'), revealIntensity: 12, electricField: 0, temperature: 0, lightColor: new THREE.Color('#fff6ec'), lightIntensity: 1.2, shadowColor: new THREE.Color('#527f96'), fogColorA: new THREE.Color('#c4f5ea'), fogColorB: new THREE.Color('#8ed3d6'), fogNearRatio: 0.315, fogFarRatio: 1.25 },
@@ -59,6 +60,26 @@ export class DayCycles extends Cycles
                 { properties: presets.day, stop: 0.9 }, // day
             ]
         ]
+    }
+
+    // Always the night on the demonic path
+    getIntervalProgress(progress)
+    {
+        return this.game.alignment.isDemonic ? 0.5 : progress
+    }
+
+    adjustProperty(key, property)
+    {
+        const { strength, day } = this.game.alignment
+        const value = day[key]
+
+        if(strength.value === 0 || typeof value === 'undefined')
+            return
+
+        if(property.type === 'color')
+            property.value.lerp(value, strength.value)
+        else
+            property.value = lerp(property.value, value, strength.value)
     }
 
     getIntervalDescriptions()

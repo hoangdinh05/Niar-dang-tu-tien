@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { atan, float, Fn, PI, PI2, positionGeometry, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { atan, float, Fn, PI, PI2, positionGeometry, rotateUV, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Inputs } from '../Inputs/Inputs.js'
+import { createFormationTexture } from '../Geometries/FormationTexture.js'
 
 export class Intro
 {
@@ -16,6 +17,7 @@ export class Intro
         this.placeLabel = this.placeLabel.bind(this)
 
         this.setCircle()
+        this.setFormation()
         this.setLabel()
 
         this.update = this.update.bind(this)
@@ -49,8 +51,8 @@ export class Intro
         }
         else if(this.game.quality.level === 0)
         {
-            this.label.position.x += 3.5
-            this.label.position.z -= 1
+            this.label.position.x += 4
+            this.label.position.z -= 1.5
             this.label.position.y = 3.3
 
             this.label.rotation.y = 0.4
@@ -58,8 +60,8 @@ export class Intro
         }
         else
         {
-            this.label.position.x += 2.3
-            this.label.position.z -= 1.8
+            this.label.position.x += 2.9
+            this.label.position.z -= 2.4
             this.label.position.y = 3.3
 
             this.label.rotation.y = 0.4
@@ -121,6 +123,7 @@ export class Intro
                     onUpdate: () =>
                     {
                         mesh.scale.setScalar(dummy.scale)
+                        this.formation.core.scale.setScalar(dummy.scale)
                     },
                     onComplete: () =>
                     {
@@ -128,10 +131,45 @@ export class Intro
                             callback()
 
                         mesh.removeFromParent()
+                        this.formation.core.removeFromParent()
                     }
                 }
             )
         }
+    }
+
+    // Formation (trận pháp) drawn while loading. The runes stay around the rider until the start
+    setFormation()
+    {
+        this.formation = { strength: uniform(1) }
+        const time = this.game.ticker.elapsedScaledUniform
+
+        const create = (type, radius, speed, intensity) =>
+        {
+            const map = createFormationTexture(type)
+            const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
+            material.outputNode = Fn(() =>
+            {
+                const angle = atan(positionGeometry.y, positionGeometry.x).div(PI2).add(0.5).oneMinus()
+                this.circle.smoothedProgress.lessThan(angle.mul(0.96)).discard() // The end is never fully reached
+
+                const alpha = texture(map, rotateUV(uv(), time.mul(speed), vec2(0.5))).r
+                return vec4(this.game.reveal.color.mul(this.game.reveal.intensity).mul(intensity), alpha.mul(this.formation.strength))
+            })()
+
+            const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 96), material)
+            mesh.position.copy(this.center)
+            mesh.position.y = 0.002
+            mesh.rotation.x = - Math.PI * 0.5
+            mesh.rotation.z = Math.PI * 0.5
+            mesh.userData.map = map
+            this.game.scene.add(mesh)
+
+            return mesh
+        }
+
+        this.formation.core = create('core', 3.5, 0.12, 0.16)
+        this.formation.band = create('band', 4.5, - 0.07, 0.13)
     }
 
     setText()
@@ -295,6 +333,12 @@ export class Intro
     hideLabel()
     {
         const speedMultiplier = this.game.debug.active ? 4 : 1
+
+        // The runes open with the world
+        const { band, strength } = this.formation
+        gsap.to(band.scale, { x: 2.4, y: 2.4, z: 2.4, duration: 1.8 / speedMultiplier, ease: 'power2.in', overwrite: true })
+        gsap.to(strength, { value: 0, duration: 1.8 / speedMultiplier, ease: 'power2.in', overwrite: true })
+
         const dummy = { scale: 1 }
         gsap.to(
             dummy,
@@ -330,6 +374,15 @@ export class Intro
     destroy()
     {
         this.label.removeFromParent()
+
+        // Formation
+        for(const mesh of [ this.formation.core, this.formation.band ])
+        {
+            mesh.removeFromParent()
+            mesh.geometry.dispose()
+            mesh.material.dispose()
+            mesh.userData.map.dispose()
+        }
 
         // Geometries
         this.circle.mesh.geometry.dispose()

@@ -21,13 +21,13 @@
         width 200px
         padding 6px 14px 10px 16px
         text-align left
-        background radial-gradient(ellipse at top left, #1c8f79, #0b3d42)
+        background radial-gradient(ellipse at top left, var(--panel-light), var(--panel-dark))
 
         &:focus-visible
-            outline 2px solid #bff3e2
+            outline 2px solid var(--accent-soft)
 
         @media only screen and (max-width 520px)
-            width 142px
+            width 164px
             padding 5px 10px 8px 10px
 
     .line
@@ -48,6 +48,7 @@
 
     .count
         font-size 13px
+        white-space nowrap
         font-weight 700
         font-variant-numeric tabular-nums
         opacity 0.85
@@ -55,13 +56,13 @@
     .bar
         display block
         height 5px
-        background #06282b
+        background var(--track)
         overflow hidden
 
         .fill
             display block
             height 100%
-            background #7dffd9
+            background var(--accent)
             transform-origin 0 0
             transition transform 0.5s
 
@@ -87,7 +88,7 @@
             outline 2px solid #ffffff
 
         @media only screen and (max-width 520px)
-            width 142px
+            width 164px
 
         html.is-tribulation &
             display none
@@ -110,7 +111,7 @@
             padding 2px 0
 
         strong
-            color #7dffd9
+            color var(--accent)
 
     .gains
         padding 6px 0 0 16px
@@ -119,11 +120,11 @@
     .gain
         font-size 14px
         white-space nowrap
-        text-shadow 0 1px 3px #0a2226, 0 0 8px #0a2226
+        text-shadow 0 1px 3px var(--back-dark), 0 0 8px var(--back-dark)
         animation cultivation-gain 2.6s both
 
         strong
-            color #a9ffe6
+            color var(--accent-pale)
 
 @keyframes cultivation-gain
     0%
@@ -217,7 +218,7 @@
     opacity 0
     z-index 7
     pointer-events none
-    text-shadow 0 2px 6px #0a2226, 0 0 22px #0a2226
+    text-shadow 0 2px 6px var(--back-dark), 0 0 22px var(--back-dark)
 
     html.input-filter-menu &
     html.input-filter-modal &
