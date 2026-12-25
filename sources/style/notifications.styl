@@ -11,6 +11,10 @@
     right 0
     width var(--max-width)
 
+    // Below the qi panel and the buttons when there is no room between them
+    @media only screen and (max-width 800px)
+        top 132px
+
     .items
         position absolute
         top 0
@@ -28,6 +32,10 @@
         -moz-user-select none
         user-select none
         transform translateY(calc(-100% - 20px))
+
+        @media only screen and (max-width 800px)
+            transform translateY(calc(-100% - 132px))
+
         transition transform 0.6s cubic-bezier(0.4, 1.6, 0.65, 1)
 
         &.is-visible

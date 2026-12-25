@@ -13,26 +13,48 @@ export class Intro
         const respawn = this.game.respawns.getDefault()
         this.center = respawn.position.clone()
 
+        this.placeLabel = this.placeLabel.bind(this)
+
         this.setCircle()
         this.setLabel()
 
         this.update = this.update.bind(this)
         this.game.ticker.events.on('tick', this.update, 8)
+        this.game.viewport.events.on('change', this.placeLabel)
     }
 
     setLabel()
     {
         this.label = new THREE.Group()
-        this.label.position.copy(this.center)
         this.label.rotation.reorder('YXZ')
-        
-        if(this.game.quality.level === 0)
+        this.placeLabel()
+
+        this.label.scale.setScalar(0.01)
+        this.game.scene.add(this.label)
+    }
+
+    placeLabel()
+    {
+        this.label.position.copy(this.center)
+
+        // Narrow screens: above the circle, facing the camera
+        if(this.game.viewport.ratio < 1)
+        {
+            this.label.position.x -= 2.4
+            this.label.position.z -= 2.4
+            this.label.position.y = 3.6
+
+            this.label.rotation.y = Math.PI * 0.25
+            this.label.rotation.x = - 0.6
+        }
+        else if(this.game.quality.level === 0)
         {
             this.label.position.x += 3.5
             this.label.position.z -= 1
             this.label.position.y = 3.3
-            
+
             this.label.rotation.y = 0.4
+            this.label.rotation.x = 0
         }
         else
         {
@@ -41,11 +63,10 @@ export class Intro
             this.label.position.y = 3.3
 
             this.label.rotation.y = 0.4
-            this.label.rotation.x = -0.4
+            this.label.rotation.x = - 0.4
         }
-        
-        this.label.scale.setScalar(0.01)
-        this.game.scene.add(this.label)
+
+        this.soundButton?.updatePosition()
     }
 
     setCircle()
@@ -129,7 +150,7 @@ export class Intro
 
             if(this.game.inputs.mode === Inputs.MODE_GAMEPAD)
                 lines[0] = this.game.inputs.gamepad.type === 'xbox' ? 'Nhấn A' : 'Nhấn ✕'
-            else if(this.game.inputs.mode === Inputs.MODE_TOUCH)
+            else if(this.game.inputs.mode === Inputs.MODE_TOUCH || matchMedia('(pointer: coarse)').matches)
                 lines[0] = 'Chạm vào vòng'
 
             const name = lines[0]
@@ -219,9 +240,12 @@ export class Intro
         this.label.add(mesh)
 
         // Intersect
-        const position = this.label.position.clone()
-        position.x += 0.38
-        position.y += - 1
+        const position = new THREE.Vector3()
+        this.soundButton.updatePosition = () =>
+        {
+            position.copy(mesh.position).applyQuaternion(this.label.quaternion).add(this.label.position)
+        }
+        this.soundButton.updatePosition()
 
         this.soundButton.intersect = this.game.rayCursor.addIntersect({
             active: true,
@@ -327,6 +351,7 @@ export class Intro
         
         // Events
         this.game.ticker.events.off('tick', this.update)
+        this.game.viewport.events.off('change', this.placeLabel)
         this.game.inputs.gamepad.events.off('typeChange', this.text.updateTexture)
         this.game.inputs.events.off('modeChange', this.text.updateTexture)
     }

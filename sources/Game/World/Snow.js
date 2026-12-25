@@ -13,11 +13,8 @@ export class Snow
         this.achievementAchieved = this.game.achievements.groups.get('weatherSnow')?.items[0].achieved
         this.size = this.game.view.optimalArea.radius * 2
         this.halfSize = this.size * 0.5
-        this.subdivisions = 256
-        // this.size = 10
-        // this.subdivisions = 3
-        
-        this.subdivisionSize = this.size / this.subdivisions
+        this.subdivisionSizeUniform = uniform(0)
+        this.setSubdivisions()
 
         // Debug
         if(this.game.debug.active)
@@ -38,6 +35,24 @@ export class Snow
         {
             this.update()
         }, 10)
+
+        this.game.quality.events.on('change', () =>
+        {
+            this.setSubdivisions()
+            this.snowElevation.renderTarget.setSize(this.subdivisions + 1, this.subdivisions + 1)
+
+            this.geometry.dispose()
+            this.setGeometry()
+            this.mesh.geometry = this.geometry
+        })
+    }
+
+    // Fewer in low quality
+    setSubdivisions()
+    {
+        this.subdivisions = this.game.quality.level === 0 ? 256 : 160
+        this.subdivisionSize = this.size / this.subdivisions
+        this.subdivisionSizeUniform.value = this.subdivisionSize
     }
 
     setNodes()
@@ -118,7 +133,7 @@ export class Snow
 
         material.outputNode = Fn(() =>
         {
-            const position = uv().sub(0.5).mul(this.size + this.subdivisionSize).add(this.roundedPosition)
+            const position = uv().sub(0.5).mul(this.subdivisionSizeUniform.add(this.size)).add(this.roundedPosition)
             const elevation = this.elevationNode(position)
 
             return vec4(elevation, 0, 0, 1)
@@ -289,10 +304,10 @@ export class Snow
             pivotCenter.x.addAssign(this.roundedPosition.x)
             pivotCenter.z.addAssign(this.roundedPosition.y)
 
-            const cornerA = pivotCenter.add(vec3(- this.subdivisionSize, 0, - this.subdivisionSize))
-            const cornerB = pivotCenter.add(vec3(  this.subdivisionSize, 0, - this.subdivisionSize))
-            const cornerC = pivotCenter.add(vec3(  this.subdivisionSize, 0,   this.subdivisionSize))
-            const cornerD = pivotCenter.add(vec3(- this.subdivisionSize, 0,   this.subdivisionSize))
+            const cornerA = pivotCenter.add(vec3(this.subdivisionSizeUniform.negate(), 0, this.subdivisionSizeUniform.negate()))
+            const cornerB = pivotCenter.add(vec3(this.subdivisionSizeUniform, 0, this.subdivisionSizeUniform.negate()))
+            const cornerC = pivotCenter.add(vec3(this.subdivisionSizeUniform, 0, this.subdivisionSizeUniform))
+            const cornerD = pivotCenter.add(vec3(this.subdivisionSizeUniform.negate(), 0, this.subdivisionSizeUniform))
 
             pivotCenter.y.assign(elevationFromTexture(pivotCenter.xz))
             cornerA.y.assign(elevationFromTexture(cornerA.xz).sub(pivotCenter.y))

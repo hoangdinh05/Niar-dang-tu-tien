@@ -9,16 +9,9 @@ export class Grass
     {
         this.game = Game.getInstance()
 
-        this.subdivisions = 280
-        const halfExtent = this.game.view.optimalArea.radius
-        this.size = halfExtent * 2
-        this.count = this.subdivisions * this.subdivisions
-        this.fragmentSize = this.size / this.subdivisions
-
-        this.surface = this.size * this.size
         this.surfaceIdeal = 2000
-        this.surfaceOverflow = Math.max(0, this.surface - this.surfaceIdeal) / this.surfaceIdeal
 
+        this.measure()
         this.setGeometry()
         this.setMaterial()
         this.setMesh()
@@ -28,22 +21,37 @@ export class Grass
             this.update()
         }, 10)
 
-        // Resize
-        this.game.viewport.events.on('throttleChange', () =>
-        {
-            const halfExtent = this.game.view.optimalArea.radius
-            this.size = halfExtent * 2
-            this.surface = this.size * this.size
-            this.surfaceOverflow = Math.max(0, this.surface - this.surfaceIdeal) / this.surfaceIdeal
-            
-            this.sizeUniform.value = this.size
-            this.bladeWidth.value = 0.1 * (1 + this.surfaceOverflow * 0.4)
-            this.bladeHeight.value = 0.6 * (1 + this.surfaceOverflow * 0.4)
+        // Resize and quality
+        this.game.viewport.events.on('throttleChange', () => { this.rebuild() }, 2)
+        this.game.quality.events.on('change', () => { this.rebuild() })
+    }
 
-            this.geometry.dispose()
-            this.setGeometry()
-            this.mesh.geometry = this.geometry
-        }, 2)
+    measure()
+    {
+        // Half of the blades in low quality, wider to cover the same ground
+        const isHigh = this.game.quality.level === 0
+        this.subdivisions = isHigh ? 280 : 198
+        this.widthMultiplier = isHigh ? 1 : 1.35
+
+        this.size = this.game.view.optimalArea.radius * 2
+        this.count = this.subdivisions * this.subdivisions
+        this.fragmentSize = this.size / this.subdivisions
+
+        this.surface = this.size * this.size
+        this.surfaceOverflow = Math.max(0, this.surface - this.surfaceIdeal) / this.surfaceIdeal
+    }
+
+    rebuild()
+    {
+        this.measure()
+
+        this.sizeUniform.value = this.size
+        this.bladeWidth.value = 0.1 * (1 + this.surfaceOverflow * 0.4) * this.widthMultiplier
+        this.bladeHeight.value = 0.6 * (1 + this.surfaceOverflow * 0.4)
+
+        this.geometry.dispose()
+        this.setGeometry()
+        this.mesh.geometry = this.geometry
     }
 
     setGeometry()
@@ -99,7 +107,7 @@ export class Grass
         const wind = varying(vec2())
         const bladePosition = varying(vec2())
 
-        this.bladeWidth = uniform(0.1 * (1 + this.surfaceOverflow * 0.5))
+        this.bladeWidth = uniform(0.1 * (1 + this.surfaceOverflow * 0.5) * this.widthMultiplier)
         this.bladeHeight = uniform(0.6 * (1 + this.surfaceOverflow * 0.5))
         this.bladeHeightRandomness = uniform(0.6)
         this.sizeUniform = uniform(this.size)

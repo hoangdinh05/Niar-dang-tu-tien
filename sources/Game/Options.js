@@ -40,17 +40,13 @@ export class Options
     {
         const element = this.element.querySelector('.js-quality-toggle')
         const text = element.querySelector('span')
-        text.textContent = this.game.quality.level === 0 ? 'Cao' : 'Thấp'
+        const { quality } = this.game
 
-        element.addEventListener('click', () =>
-        {
-            this.game.quality.changeLevel(this.game.quality.level === 0 ? 1 : 0)
-        })
+        const update = () => { text.textContent = quality.level === 0 ? 'Cao' : 'Thấp' }
+        update()
 
-        this.game.quality.events.on('change', () =>
-        {
-            text.textContent = this.game.quality.level === 0 ? 'Cao' : 'Thấp'
-        })
+        element.addEventListener('click', () => { quality.choose(quality.level === 0 ? 1 : 0) })
+        quality.events.on('change', update)
     }
 
     setRespawn()

@@ -65,12 +65,13 @@ export class Pointer
             this.update()
         })
 
+        // Only the fingers on the element, not the ones holding a button such as the boost
         this.element.addEventListener('touchmove', (_event) =>
         {
             // _event.preventDefault()
 
             this.mode = Pointer.MODE_TOUCH
-            this.upcomingTouches = [ ..._event.touches ]
+            this.upcomingTouches = [ ..._event.targetTouches ]
             
             // Calculate average
             let x = 0
@@ -94,7 +95,7 @@ export class Pointer
 
             this.mode = Pointer.MODE_TOUCH
             this.upcomingDown = true
-            this.upcomingTouches = [ ..._event.touches ]
+            this.upcomingTouches = [ ..._event.targetTouches ]
 
             // Calculate average
             let x = 0
@@ -120,7 +121,7 @@ export class Pointer
         {
             _event.preventDefault()
 
-            this.upcomingTouches = [ ..._event.touches ]
+            this.upcomingTouches = [ ..._event.targetTouches ]
 
             if(this.upcomingTouches.length === 0 || this.upcomingTouches.length === 1)
                 this.upcomingDown = false

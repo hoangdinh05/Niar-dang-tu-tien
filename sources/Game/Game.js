@@ -94,6 +94,7 @@ export class Game
         this.notifications = new Notifications()
         this.rayCursor = new RayCursor()
         this.viewport = new Viewport(this.domElement)
+        this.quality.start()
         this.modals = new Modals()
         this.menu = new Menu()
         this.rendering = new Rendering()

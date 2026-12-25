@@ -148,6 +148,26 @@ export class Inputs
     setInteractiveButtons()
     {
         this.interactiveButtons = new InteractiveButtons()
+
+        // Boost: as long as the finger stays on it, while another one steers
+        const boostElement = document.querySelector('.js-touch-boost')
+        const release = () =>
+        {
+            boostElement.classList.remove('is-pressed')
+            this.end('Touch.boost')
+        }
+
+        boostElement.addEventListener('pointerdown', (event) =>
+        {
+            event.preventDefault()
+            boostElement.classList.add('is-pressed')
+            this.start('Touch.boost')
+            boostElement.setPointerCapture(event.pointerId)
+        })
+        boostElement.addEventListener('pointerup', release)
+        boostElement.addEventListener('pointercancel', release)
+        boostElement.addEventListener('lostpointercapture', release)
+        boostElement.addEventListener('contextmenu', (event) => { event.preventDefault() })
     }
 
     setNipple()
