@@ -1,14 +1,14 @@
 import * as THREE from 'three/webgpu'
-import { color, Fn, mix, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
+import { color, Fn, mix, texture, uniform, uv, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 
 /**
- * Text in a frame, with a tail pointing at its position. Always faces the camera
+ * Text in a frame, with an optional name above it and a tail pointing at its position. Always faces the camera
  */
 export class Bubble
 {
-    static height = 0.95 // Tail included, in the world
+    static pixelSize = 0.95 / 96 // In the world
 
     constructor()
     {
@@ -16,14 +16,18 @@ export class Bubble
 
         this.visible = false
         this.text = ''
+        this.name = ''
         this.pending = null
 
         this.width = 1024
-        this.height = 96
+        this.height = 136
         this.tailHeight = 18
-        this.textWidth = 0
+        this.textHeight = 78
+        this.nameHeight = 40
+        this.frame = { width: 0, height: 0 } // Used part of the canvas, from the bottom left
         this.paddingHorizontal = 20
         this.font = '700 50px "Charm"'
+        this.nameFont = '700 32px "Nunito"'
 
         this.setCanvas()
         this.setMesh()
@@ -35,13 +39,12 @@ export class Bubble
         element.width = this.width
         element.height = this.height
 
-        // Red is the text and the border, alpha is the shape
+        // Red is the text and the border, green is the name, alpha is the shape
         this.texture = new THREE.CanvasTexture(element)
         this.texture.minFilter = THREE.LinearMipmapLinearFilter
         this.texture.magFilter = THREE.LinearFilter
 
         this.context = element.getContext('2d')
-        this.context.font = this.font
     }
 
     setMesh()
@@ -51,13 +54,14 @@ export class Bubble
         geometry.translate(0, 0.5, 0)
 
         const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
-        this.textRatio = uniform(1)
+        this.frameRatio = uniform(new THREE.Vector2(1, 1))
 
         material.outputNode = Fn(() =>
         {
-            const drawing = texture(this.texture, uv().mul(vec2(this.textRatio, 1)))
+            const drawing = texture(this.texture, uv().mul(this.frameRatio))
             const background = mix(color('#0f3a3c'), color('#40142f'), this.game.alignment.strength)
-            const baseColor = mix(background, color('#ffffff'), drawing.r)
+            const textColor = mix(background, color('#ffffff'), drawing.r)
+            const baseColor = mix(textColor, color('#ffe08a'), drawing.g)
             const foggedColor = this.game.fog.strength.mix(baseColor, this.game.fog.color)
 
             return vec4(foggedColor.rgb, drawing.a)
@@ -70,29 +74,41 @@ export class Bubble
         this.game.scene.add(this.mesh)
     }
 
-    // Width in the world
-    measure(text)
+    // Size in the world
+    measure(text, name = '')
     {
-        return this.getTextWidth(text) / this.height * Bubble.height
+        const { width, height } = this.getFrame(text, name)
+        return { width: width * Bubble.pixelSize, height: height * Bubble.pixelSize }
     }
 
-    getTextWidth(text)
+    getFrame(text, name)
     {
         this.context.font = this.font
-        return Math.min(Math.ceil(this.context.measureText(text).width) + this.paddingHorizontal * 2, this.width)
+        let width = this.context.measureText(text).width
+
+        if(name)
+        {
+            this.context.font = this.nameFont
+            width = Math.max(width, this.context.measureText(name).width)
+        }
+
+        return {
+            width: Math.min(Math.ceil(width) + this.paddingHorizontal * 2, this.width),
+            height: this.textHeight + this.tailHeight + (name ? this.nameHeight : 0)
+        }
     }
 
     // Already visible => hidden first, then shown with the new text
-    show(text, position)
+    show(text, name, position)
     {
         if(this.visible)
         {
-            this.pending = { text, position }
+            this.pending = { text, name, position }
             this.shrink()
             return
         }
 
-        this.updateText(text)
+        this.updateText(text, name)
         this.mesh.position.copy(position)
         this.visible = true
         this.mesh.visible = true
@@ -103,7 +119,7 @@ export class Bubble
                 overwrite: true,
                 duration: 0.5,
                 ease: 'back.out(2)',
-                x: this.textWidth / this.height * Bubble.height, y: Bubble.height, z: 1
+                x: this.frame.width * Bubble.pixelSize, y: this.frame.height * Bubble.pixelSize, z: 1
             }
         )
     }
@@ -131,56 +147,67 @@ export class Bubble
 
                     if(this.pending)
                     {
-                        const { text, position } = this.pending
+                        const { text, name, position } = this.pending
                         this.pending = null
-                        this.show(text, position)
+                        this.show(text, name, position)
                     }
                 }
             }
         )
     }
 
-    updateText(text)
+    updateText(text, name)
     {
-        if(text === this.text)
+        if(text === this.text && name === this.name)
             return
 
         this.text = text
-        this.textWidth = this.getTextWidth(text)
-        this.textRatio.value = this.textWidth / this.width
+        this.name = name
+        this.frame = this.getFrame(text, name)
+        this.frameRatio.value.set(this.frame.width / this.width, this.frame.height / this.height)
 
         const { context } = this
         const border = 3
         const left = border
-        const right = this.textWidth - border
+        const right = this.frame.width - border
+        const top = this.height - this.frame.height + border
         const bottom = this.height - this.tailHeight
-        const middle = this.textWidth * 0.5
+        const middle = this.frame.width * 0.5
         const radius = 16
 
         context.clearRect(0, 0, this.width, this.height)
 
         context.beginPath()
-        context.moveTo(left + radius, border)
-        context.arcTo(right, border, right, bottom, radius)
+        context.moveTo(left + radius, top)
+        context.arcTo(right, top, right, bottom, radius)
         context.arcTo(right, bottom, left, bottom, radius)
         context.lineTo(middle + 13, bottom)
         context.lineTo(middle, this.height - border)
         context.lineTo(middle - 13, bottom)
-        context.arcTo(left, bottom, left, border, radius)
-        context.arcTo(left, border, right, border, radius)
+        context.arcTo(left, bottom, left, top, radius)
+        context.arcTo(left, top, right, top, radius)
         context.closePath()
 
         context.fillStyle = '#000000'
         context.fill()
-        context.strokeStyle = '#ffffff'
+        context.strokeStyle = '#ff0000'
         context.lineWidth = border
         context.stroke()
 
-        context.font = this.font
-        context.fillStyle = '#ffffff'
         context.textAlign = 'center'
         context.textBaseline = 'middle'
-        context.fillText(text, middle, (border + bottom) * 0.5 + 2, this.textWidth - this.paddingHorizontal)
+        const maxWidth = this.frame.width - this.paddingHorizontal
+
+        context.font = this.font
+        context.fillStyle = '#ff0000'
+        context.fillText(text, middle, bottom - this.textHeight * 0.5 + 3, maxWidth)
+
+        if(name)
+        {
+            context.font = this.nameFont
+            context.fillStyle = '#00ff00'
+            context.fillText(name, middle, top + this.nameHeight * 0.5 + 6, maxWidth)
+        }
 
         this.texture.needsUpdate = true
     }

@@ -669,13 +669,14 @@
                     <p class="text">Gửi lời nhắn cho những người ghé thăm sau. Lời nhắn sẽ thành một bong bóng chữ ngay chỗ bạn đang đứng, ai đi ngang cũng đọc được.</p>
                     <div class="scene">
                         <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false" alt="">
-                        <div class="js-preview-message message title"><span class="js-text text" contenteditable="">Lời nhắn của bạn</span></div>
+                        <div class="js-preview-message message title"><span class="js-name name" hidden></span><span class="js-text text" contenteditable="">Lời nhắn của bạn</span></div>
                     </div>
                     <p class="offline-element text text-danger">
                         <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> Máy chủ đang tắt
                     </p>
                     <p class="js-error text text-danger" role="alert" hidden></p>
-                    <form class="js-input-group input-group is-message" action="#">
+                    <input class="js-name-input name-input" form="whisper-form" type="text" placeholder="Tên của bạn (không bắt buộc)" aria-label="Tên của bạn (không bắt buộc)" maxlength="16" name="name" autocomplete="nickname"/>
+                    <form class="js-input-group input-group is-message" id="whisper-form" action="#">
                         <input class="js-input js-main-focus input-text" type="text" placeholder="Lời nhắn của bạn" maxlength="30" name="message"/>
                         <button class="submit has-icon">
                             <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -685,7 +686,7 @@
                         </button>
                     </form>
                     <p class="notes text text-small text-faded">
-                        Tối đa 30 ký tự, không dùng lời xúc phạm, link hay số điện thoại. Mỗi người một lời, gửi lại thì lời cũ được thay.
+                        Tên tối đa 16 ký tự, lời nhắn tối đa 30 ký tự. Không dùng lời xúc phạm, link hay số điện thoại. Mỗi người một lời, gửi lại thì lời cũ được thay.
                     </p>
                 </div>
             </div>

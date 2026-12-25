@@ -26,6 +26,7 @@ npm run build
 Kept in [Supabase](https://supabase.com). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (both public). Without them, the messages are hidden.
 
 - The table, its access rules and the checks are in `supabase/migrations/`
+- The name of the visitor is optional. New migrations go to the database before the site is deployed
 - To hide a message, untick `visible` in the `whispers` table
 - To refuse a word, add it in lowercase to `blocked_words`, in the `private` schema
 

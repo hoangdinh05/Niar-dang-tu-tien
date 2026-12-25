@@ -94,7 +94,7 @@ export class Server
         try
         {
             const sentCount = this.sentCount
-            const list = await this.request(`whispers?select=id,created_at,message,x,y,z&order=created_at.desc&limit=${this.count}`)
+            const list = await this.request(`whispers?select=id,created_at,message,name,x,y,z&order=created_at.desc&limit=${this.count}`)
 
             // A message was sent in the meantime: this list is already outdated
             if(sentCount === this.sentCount)
@@ -129,13 +129,14 @@ export class Server
     }
 
     // Resolves to "ok", "invalid", "blocked", "too_fast", "busy" or "offline"
-    async sendWhisper({ message, x, y, z })
+    async sendWhisper({ message, name, x, y, z })
     {
         try
         {
             const result = await this.request('rpc/send_whisper', {
                 p_visitor: this.uuid,
                 p_message: message,
+                p_name: name || null,
                 p_x: x,
                 p_y: y,
                 p_z: z

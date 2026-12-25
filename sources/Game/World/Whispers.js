@@ -13,6 +13,7 @@ export class Whispers
 
         this.count = this.game.server.count
         this.maxLength = 30
+        this.nameMaxLength = 16
 
         this.setSounds()
         this.setFlames()
@@ -159,6 +160,7 @@ export class Whispers
                         {
                             // Show update
                             item.message = input.message
+                            item.name = input.name ?? ''
                             item.position.set(input.x, input.y, input.z)
                             item.matrix.setPosition(item.position)
                             item.needsUpdate = true
@@ -204,6 +206,7 @@ export class Whispers
                     item.id = input.id
                     item.available = false
                     item.message = input.message
+                    item.name = input.name ?? ''
                     item.position.set(input.x, input.y, input.z)
                     item.matrix.setPosition(item.position)
                     item.needsUpdate = true
@@ -272,7 +275,7 @@ export class Whispers
             item.bubble = new Bubble()
 
         item.bubblePosition = item.position.clone()
-        item.bubble.show(item.message, item.bubblePosition)
+        item.bubble.show(item.message, item.name, item.bubblePosition)
         this.updateBubblesLayout()
     }
 
@@ -292,17 +295,17 @@ export class Whispers
         for(const item of items)
         {
             const x = item.position.dot(right)
-            const halfWidth = item.bubble.measure(item.message) * 0.5
+            const { width, height } = item.bubble.measure(item.message, item.name)
             let elevation = 0
             let y = item.position.dot(up)
 
-            while(placed.some(other => Math.abs(other.x - x) < other.halfWidth + halfWidth + 0.1 && Math.abs(other.y - y) < Bubble.height))
+            while(placed.some(other => Math.abs(other.x - x) < (other.width + width) * 0.5 + 0.1 && y < other.y + other.height && other.y < y + height))
             {
                 elevation += step
                 y += step * up.y
             }
 
-            placed.push({ x, y, halfWidth })
+            placed.push({ x, y, width, height })
 
             // Same object as the one waiting to be shown
             item.bubblePosition.copy(item.position)
@@ -321,11 +324,13 @@ export class Whispers
         this.modal.container = this.modal.instance.element
         this.modal.inputGroup = this.modal.container.querySelector('.js-input-group')
         this.modal.input = this.modal.inputGroup.querySelector('.js-input')
+        this.modal.nameInput = this.modal.container.querySelector('.js-name-input')
         this.modal.error = this.modal.container.querySelector('.js-error')
         this.modal.previewMessage = this.modal.container.querySelector('.js-preview-message')
         this.modal.previewMessageText = this.modal.previewMessage.querySelector('.js-text')
+        this.modal.previewMessageName = this.modal.previewMessage.querySelector('.js-name')
 
-        const sanatize = (text = '', trim = false, limit = false, stripEmojis = false) =>
+        const sanatize = (text = '', trim = false, limit = 0, stripEmojis = false) =>
         {
             let sanatized = text
             if(trim)
@@ -335,14 +340,14 @@ export class Whispers
                 sanatized = sanatized.replace(emojiRegex(), '')
             
             if(limit)
-                sanatized = sanatized.substring(0, this.maxLength)
+                sanatized = sanatized.substring(0, limit)
 
             return sanatized
         }
 
         const errors = {
-            invalid: 'Lời nhắn này không gửi được.',
-            blocked: 'Lời nhắn có từ ngữ, đường link hoặc số điện thoại không được phép.',
+            invalid: 'Tên hoặc lời nhắn này không gửi được.',
+            blocked: 'Tên hoặc lời nhắn có từ ngữ, đường link hoặc số điện thoại không được phép.',
             too_fast: 'Bạn vừa gửi xong, chờ nửa phút rồi thử lại nhé.',
             busy: 'Đang có quá nhiều lời nhắn, thử lại sau nhé.',
             offline: 'Chưa gửi được, kiểm tra mạng rồi thử lại nhé.'
@@ -358,10 +363,12 @@ export class Whispers
 
         const submit = async () =>
         {
-            const sanatized = sanatize(this.modal.input.value, true, true, true)
+            const sanatized = sanatize(this.modal.input.value, true, this.maxLength, true)
 
             if(sending || !sanatized.length || !this.game.server.connected)
                 return
+
+            const name = sanatize(this.modal.nameInput.value, true, this.nameMaxLength, true)
 
             sending = true
             setError()
@@ -369,6 +376,7 @@ export class Whispers
 
             const status = await this.game.server.sendWhisper({
                 message: sanatized,
+                name,
                 x: this.game.player.position.x,
                 y: this.game.player.position.y,
                 z: this.game.player.position.z
@@ -382,6 +390,9 @@ export class Whispers
                 setError(errors[status] ?? errors.offline)
                 return
             }
+
+            // For the next message
+            localStorage.setItem('whisperName', name)
 
             // Close modal
             if(this.modal.instance.isOpen)
@@ -405,11 +416,31 @@ export class Whispers
                 this.modal.inputGroup.classList.remove('is-valide')
         }
 
+        const updateName = () =>
+        {
+            const name = sanatize(this.modal.nameInput.value, false, this.nameMaxLength, true)
+
+            if(this.modal.nameInput.value !== name)
+                this.modal.nameInput.value = name
+
+            this.modal.previewMessageName.textContent = name.trim()
+            this.modal.previewMessageName.hidden = name.trim() === ''
+        }
+
+        this.modal.nameInput.value = localStorage.getItem('whisperName') ?? ''
+        updateName()
+
+        this.modal.nameInput.addEventListener('input', () =>
+        {
+            setError()
+            updateName()
+        })
+
         this.modal.input.addEventListener('input', () =>
         {
             setError()
 
-            const sanatized = sanatize(this.modal.input.value, false, true, true)
+            const sanatized = sanatize(this.modal.input.value, false, this.maxLength, true)
             this.modal.previewMessageText.textContent = sanatized.length ? sanatized : 'Lời nhắn của bạn'
 
             if(this.modal.input.textContent !== sanatized)
@@ -420,7 +451,7 @@ export class Whispers
 
         this.modal.previewMessageText.addEventListener('input', (event) =>
         {
-            const sanatized = sanatize(this.modal.previewMessageText.textContent, false, true, true)
+            const sanatized = sanatize(this.modal.previewMessageText.textContent, false, this.maxLength, true)
 
             if(this.modal.previewMessageText.textContent !== sanatized)
                 this.modal.previewMessageText.textContent = sanatized
@@ -432,7 +463,7 @@ export class Whispers
 
         this.modal.previewMessageText.addEventListener('blur', () =>
         {
-            const sanatized = sanatize(this.modal.input.value, true, true, true)
+            const sanatized = sanatize(this.modal.input.value, true, this.maxLength, true)
             this.modal.previewMessageText.textContent = sanatized !== '' ? sanatized : 'Lời nhắn của bạn'
             updateGroup()
         })
