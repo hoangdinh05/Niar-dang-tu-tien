@@ -33,6 +33,9 @@ export class Rendering
         {
             this.resize()
         })
+
+        // The window may have changed while the renderer was starting (phone turned while loading)
+        this.resize()
     }
 
     async setRenderer()
