@@ -101,6 +101,10 @@ export class Trees
     {
         for(const treeReference of this.references)
         {
+            // On a floating islet, out of reach
+            if(treeReference.position.y > 2)
+                continue
+
             this.game.objects.add(
                 null,
                 {

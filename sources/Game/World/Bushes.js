@@ -9,8 +9,8 @@ export class Bushes
     {
         this.game = Game.getInstance()
 
-        this.colorANode = uniform(color('#b4b536'))
-        this.colorBNode = uniform(color('#d8cf3b'))
+        this.colorANode = uniform(color('#1f8a72'))
+        this.colorBNode = uniform(color('#8fd9a0'))
         this.foliage = new Foliage(this.game.resources.bushesReferences.scene.children, this.colorANode, this.colorBNode)
 
         // Debug

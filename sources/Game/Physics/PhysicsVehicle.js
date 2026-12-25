@@ -15,7 +15,7 @@ export class PhysicsVehicle
         this.engineForceAmplitude = 300
         this.boostMultiplier = 2
         this.topSpeed = 5
-        this.topSpeedBoost = 40
+        this.topSpeedBoost = 18
         this.brakeAmplitude = 35
         this.idleBrake = 0.06
         this.reverseBrake = 0.4
@@ -73,6 +73,8 @@ export class PhysicsVehicle
         this.setStuck()
         // this.setBackWheel()
         this.setFlip()
+        this.setBalance()
+        this.setBounds()
 
         this.game.ticker.events.on('tick', () =>
         {
@@ -443,6 +445,56 @@ export class PhysicsVehicle
         }
     }
 
+    // The wheels are invisible, they keep the sword above the ground
+    // This spring keeps it level, otherwise it would tip over in fast turns like a car
+    setBalance()
+    {
+        this.balance = {}
+        this.balance.strength = 14
+        this.balance.damping = 4
+
+        this.balance.apply = () =>
+        {
+            const body = this.chassis.physical.body
+            const angularVelocity = body.angvel()
+            const delta = this.game.ticker.deltaScaled
+
+            const torque = new THREE.Vector3(0, 1, 0).applyQuaternion(body.rotation())
+            torque.cross(new THREE.Vector3(0, 1, 0)).multiplyScalar(this.balance.strength)
+            torque.x -= angularVelocity.x * this.balance.damping
+            torque.z -= angularVelocity.z * this.balance.damping
+            torque.y = 0
+
+            body.applyTorqueImpulse(torque.multiplyScalar(delta), true)
+        }
+
+        if(this.game.debug.active)
+        {
+            this.debugPanel.addBinding(this.balance, 'strength', { label: 'balanceStrength', min: 0, max: 50, step: 0.1 })
+            this.debugPanel.addBinding(this.balance, 'damping', { label: 'balanceDamping', min: 0, max: 20, step: 0.1 })
+        }
+    }
+
+    // The end of the world gently pushes back
+    setBounds()
+    {
+        this.bounds = {}
+        this.bounds.distance = 86
+        this.bounds.strength = 4
+
+        this.bounds.apply = () =>
+        {
+            const overflow = Math.hypot(this.position.x, this.position.z) - this.bounds.distance
+
+            if(overflow <= 0)
+                return
+
+            const impulse = new THREE.Vector3(- this.position.x, 0, - this.position.z).normalize()
+            impulse.multiplyScalar(overflow * this.bounds.strength * this.chassis.mass * this.game.ticker.deltaScaled)
+            this.chassis.physical.body.applyImpulse(impulse, true)
+        }
+    }
+
     moveTo(position, rotation = 0)
     {
         const quaternion = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rotation)
@@ -494,18 +546,11 @@ export class PhysicsVehicle
             this.controller.setWheelEngineForce(i, engineForce)
             this.controller.setWheelSuspensionRestLength(i, this.suspensionsHeights[this.game.player.suspensions[i]])
             this.controller.setWheelSuspensionStiffness(i, this.suspensionsStiffness[this.game.player.suspensions[i]])
-
-            // Ice slip
-            const groundObject = this.controller.wheelGroundObject(i)
-
-            if(groundObject && this.game.world.waterSurface)
-            {
-                const onIce = groundObject.parent() === this.game.world.waterSurface.ice.physical.body
-                const iceFriction = lerp(this.wheels.settings.frictionSlip, 0.04, this.game.world.waterSurface.iceRatio.value)
-
-                this.controller.setWheelFrictionSlip(i, onIce ? iceFriction : this.wheels.settings.frictionSlip)
-            }
         }
+
+        // Balance and bounds
+        this.balance.apply()
+        this.bounds.apply()
 
         // Update controller
         const delta = this.game.quality.level === 1 ? 1/60 : Math.min(1/60, this.game.ticker.deltaAverage)

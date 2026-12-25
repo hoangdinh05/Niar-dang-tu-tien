@@ -81,9 +81,8 @@ export class InteractivePoints
 
         // Uniforms
         this.playerPosition = uniform(vec2())
-        this.backColor = uniform(color('#251f2b'))
+        this.backColor = uniform(color('#0c2b2c'))
         this.frontColor = uniform(color('#ffffff'))
-        this.heartbeatColor = uniform(color('#ff2f5b'))
 
         // Debug
         if(this.game.debug.active)
@@ -214,7 +213,7 @@ export class InteractivePoints
         const textPaddingLeft = align === InteractivePoints.ALIGN_LEFT ? 60 : 12
         const textPaddingRight = align === InteractivePoints.ALIGN_LEFT ? 12 : 60
         const textOffsetVertical = 2
-        const font = `700 ${height}px "Amatic SC"`
+        const font = `700 ${Math.round(height * 0.72)}px "Charm"`
 
         const canvas = document.createElement('canvas')
         canvas.style.position = 'fixed'
@@ -309,11 +308,11 @@ export class InteractivePoints
             const lineDistance = threshold.sub(distance).sub(lineOffset).abs()
             const line = step(lineDistance, lineThickness.mul(0.5))
 
-            // Discard
-            distance.greaterThan(threshold).discard()
+            // Discard, the heartbeat only pushes the dark border outward
+            distance.greaterThan(threshold.add(heartbeat.mul(0.1))).discard()
 
             // Fogged back color
-            const foggedBackColor = this.game.fog.strength.mix(mix(this.backColor, this.heartbeatColor, heartbeat), this.game.fog.color)
+            const foggedBackColor = this.game.fog.strength.mix(this.backColor, this.game.fog.color)
 
             // Final color
             const finalColor = mix(foggedBackColor, this.frontColor, line)
@@ -348,9 +347,7 @@ export class InteractivePoints
         // From 0 (rest) to 1 (peak), only while concealed so that the label stays readable
         item.setHeartbeat = (value) =>
         {
-            const strength = item.state === InteractivePoints.STATE_CONCEALED ? value : 0
-            heartbeat.value = strength
-            diamond.scale.setScalar(1 + strength * 0.5)
+            heartbeat.value = item.state === InteractivePoints.STATE_CONCEALED ? value : 0
         }
 
         /**

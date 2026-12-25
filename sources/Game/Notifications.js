@@ -155,7 +155,7 @@ export class Notifications
                 <div class="title">${title}</div>
             </div>
             <div class="bottom">
-                <div class="description">Coming soon</div>
+                <div class="description">Sắp có</div>
             </div>
         `
 

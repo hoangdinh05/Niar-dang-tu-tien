@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
+import islandsData from '../data/islands.js'
 
 export class Respawns
 {
@@ -15,32 +16,14 @@ export class Respawns
     {
         this.items = new Map()
 
-        for(const child of this.game.resources.respawnsReferencesModel.scene.children)
+        for(const island of islandsData)
         {
-            child.rotation.reorder('YXZ')
-
-            let name = child.name.replace(/^respawn(.+)$/i, '$1')
-
-            name = name.charAt(0).toLowerCase() + name.slice(1)
-
-            const item = {
-                name: name,
-                position: new THREE.Vector3(
-                    child.position.x,
-                    4,
-                    child.position.z
-                ),
-                rotation: child.rotation.y
-            }
-
-            this.items.set(name, item)
+            this.items.set(island.name, {
+                name: island.name,
+                position: new THREE.Vector3(island.respawn.position[0], 4, island.respawn.position[1]),
+                rotation: island.respawn.rotation
+            })
         }
-
-        // Start between the social links (see SocialArea.js), with the name on the right
-        // Facing the top of the screen, so that "up" drives the car up
-        const landing = this.items.get('landing')
-        landing.position.set(37.5, 4, 44.6)
-        landing.rotation = Math.PI * 0.88
     }
 
     getByName(name)

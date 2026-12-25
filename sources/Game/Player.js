@@ -56,142 +56,50 @@ export class Player
     {
         this.sounds = {}
         this.sounds.suspensions = this.game.audio.register({
-            path: 'sounds/vehicle/suspensions/Robotic_Lifeforms_2_-_Air_Source_-_Piston_Studio_Chair_07.mp3',
+            path: 'sounds/swoosh/Swoosh 05.mp3',
             autoplay: false,
             loop: false,
-            volume: 0.4,
+            volume: 0.3,
             antiSpam: 0.1,
-            onPlay: (item, count) =>
+            onPlay: (item) =>
             {
-                item.volume = 0.3 + count * 0.08
-                item.rate = 0.9 + Math.random() * 0.2
+                item.volume = 0.25 + Math.random() * 0.1
+                item.rate = 0.9 + Math.random() * 0.3
             }
         })
-        this.sounds.honk = this.game.audio.register(
-        {
-            path: 'sounds/vehicle/honk/Car Horn Long 4.mp3',
+
+        // Air on the blade
+        this.game.audio.register({
+            path: 'sounds/wind/13582-wind-in-forest-loop.mp3',
             autoplay: true,
             loop: true,
-            volume: 0.4,
-            antiSpam: 0.1,
+            volume: 0,
             onPlaying: (item) =>
             {
-                item.volume = this.game.inputs.actions.get('honk').active ? 0.5 : 0
+                const speedEffect = clamp(this.game.physicalVehicle.xzSpeed * 0.04, 0, 1)
+                const volume = speedEffect * 0.5
+                item.volume += (volume - item.volume) * this.game.ticker.deltaScaled * 4
+
+                const rate = remapClamp(speedEffect, 0, 1, 1, 1.8)
+                item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 4
             }
         })
-        this.sounds.spring1 = this.game.audio.register({
-            path: 'sounds/vehicle/springs/HandleSqueak_BW.60329.mp3',
-            autoplay: false,
-            loop: false,
-            volume: 0.4,
-            antiSpam: 1,
-            onPlay: (item, count) =>
+
+        // Humming of the sword
+        this.game.audio.register({
+            path: 'sounds/vehicle/spin/41051 Glass stone turning loop 09-full.mp3',
+            autoplay: true,
+            loop: true,
+            volume: 0,
+            onPlaying: (item) =>
             {
-                item.volume = 0.05 + count * 0.02
-                item.rate = 1 + Math.random() * 0.1
+                const speedEffect = clamp(this.game.physicalVehicle.xzSpeed * 0.1, 0, 1)
+                item.volume += (speedEffect * 0.12 - item.volume) * this.game.ticker.deltaScaled * 4
+
+                const rate = remapClamp(speedEffect, 0, 1, 1.2, 2)
+                item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
             }
         })
-        this.sounds.spring2 = this.game.audio.register({
-            path: 'sounds/vehicle/springs/SpringMetalMovements_1u54Y_01.mp3',
-            autoplay: false,
-            loop: false,
-            volume: 0.4,
-            antiSpam: 0.2,
-            onPlay: (item, count) =>
-            {
-                item.volume = 0.05 + count * 0.1
-                item.rate = 0.9 + Math.random() * 0.4
-            }
-        })
-
-        // Wheels on floor
-        {
-            // Default pebbles
-            this.game.audio.register({
-                group: 'wheelsOnFloor',
-                path: 'sounds/vehicle/floor/wheels-on-pebbles-road.mp3',
-                autoplay: true,
-                loop: true,
-                volume: 0,
-                onPlaying: (item) =>
-                {
-                    const defaultElevation = 1.08
-                    const inAirEffect = remapClamp(Math.abs(this.game.physicalVehicle.position.y - defaultElevation), 0, 2, 1, 0)
-                    const speedEffect = Math.min(1, this.game.physicalVehicle.xzSpeed * 0.1)
-                    item.volume = inAirEffect * speedEffect * 0.25
-                }
-            })
-
-            // Brake pebbles
-            this.game.audio.register({
-                group: 'wheelsOnFloor',
-                path: 'sounds/vehicle/floor/Source Stone Loop Small Rubbing Pebbles On Concrete 02.mp3',
-                autoplay: true,
-                loop: true,
-                volume: 0,
-                onPlaying: (item) =>
-                {
-                    const directionRatio = (1 - Math.abs(this.game.physicalVehicle.forwardRatio)) * 0.6
-                    
-                    let brakeEffect = Math.max(directionRatio, this.game.player.braking) * this.game.physicalVehicle.xzSpeed * 0.15 * this.game.physicalVehicle.wheels.inContactCount / 4
-                    brakeEffect = clamp(brakeEffect, 0, 1)
-
-                    const volume = brakeEffect * 0.4
-                    const delta = volume - item.volume
-
-                    if(delta > 0)
-                        item.volume += delta * this.game.ticker.deltaScaled * 20
-                    else
-                        item.volume += delta * this.game.ticker.deltaScaled * 5
-                    
-                    item.rate = 0.8
-                }
-            })
-        }
-
-        // Engine and speed
-        {
-            // Engine
-            this.game.audio.register({
-                path: 'sounds/vehicle/engine/muscle car engine loop idle.mp3',
-                autoplay: true,
-                loop: true,
-                volume: 0,
-                onPlaying: (item) =>
-                {
-                    const accelerating = Math.abs(this.game.player.accelerating) * 0.5
-                    const boosting = this.game.player.boosting + 1
-                    const volume = Math.max(0.05, accelerating * boosting * 0.8)
-                    const delta = volume - item.volume
-                    const easing = delta > 0 ? 10 : 2.5
-                    
-                    item.volume += delta * this.game.ticker.deltaScaled * easing
-
-                    const rate = remapClamp(accelerating * boosting, 0, 1, 0.6, 1.1)
-                    item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
-                }
-            })
-
-            // Spin and wind
-            this.game.audio.register({
-                path: 'sounds/vehicle/spin/41051 Glass stone turning loop 09-full.mp3',
-                autoplay: true,
-                loop: true,
-                volume: 0,
-                onPlaying: (item) =>
-                {
-                    const speedEffect = clamp(this.game.physicalVehicle.xzSpeed * 0.1, 0, 1)
-                    const volume = speedEffect * 0.3
-                    const delta = volume - item.volume
-                    const easing = delta > 0 ? 10 : 2.5
-                    
-                    item.volume += delta * this.game.ticker.deltaScaled * easing
-
-                    const rate = remapClamp(speedEffect, 0, 1, 1, 2)
-                    item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
-                }
-            })
-        }
 
         // Boost
         this.game.audio.register({
@@ -235,7 +143,6 @@ export class Player
             { name: 'suspensionsBackRight',  categories: [ 'wandering', 'racing'              ], keys: [ 'Keyboard.Numpad3', 'Keyboard.Digit4' ] },
             { name: 'suspensionsBackLeft',   categories: [ 'wandering', 'racing'              ], keys: [ 'Keyboard.Numpad1', 'Keyboard.Digit1' ] },
             { name: 'interact',              categories: [ 'wandering', 'racing', 'cinematic' ], keys: [ 'Keyboard.Enter', 'Keyboard.KeyE', 'Keyboard.KeyF', 'Gamepad.cross' ] },
-            { name: 'honk',                  categories: [ 'wandering', 'racing', 'cinematic' ], keys: [ 'Keyboard.KeyH', 'Gamepad.l3' ] },
         ])
 
         // Respawn
@@ -248,13 +155,6 @@ export class Player
             {
                 this.respawn()
             }
-        })
-
-        // Honk
-        this.game.inputs.events.on('honk', (action) =>
-        {
-            if(action.active)
-                this.honk()
         })
 
         // Suspensions
@@ -500,25 +400,6 @@ export class Player
         })
     }
 
-    honk()
-    {
-        // Suspensions
-        const randomWheelIndex = Math.floor(Math.random() * 4)
-        const previousState = this.suspensions[randomWheelIndex]
-        this.suspensions[ randomWheelIndex ] = 'mid'
-
-        gsap.delayedCall(0.15, () =>
-        {
-            if(this.suspensions[ randomWheelIndex ] === 'mid')
-            {
-                this.suspensions[ randomWheelIndex ] = previousState
-            }
-        })
-
-        // Achievement
-        this.game.achievements.addProgress('honk')
-    }
-
     updatePrePhysics()
     {
         this.accelerating = 0
@@ -621,13 +502,6 @@ export class Player
         // Inputs touch joystick
         this.rotationY = Math.atan2(this.game.physicalVehicle.forward.z, this.game.physicalVehicle.forward.x)
         this.game.inputs.nipple.setCoordinates(this.position.x, this.position.y, this.position.z, this.rotationY)
-
-        // Sound
-        if(this.game.physicalVehicle.wheels.justTouchedCount > 1)
-        {
-            this.sounds.spring1.play(this.game.physicalVehicle.wheels.justTouchedCount)
-            this.sounds.spring2.play(this.game.physicalVehicle.wheels.justTouchedCount)
-        }
 
         // Time played
         this.timePlayed.all += this.game.ticker.delta

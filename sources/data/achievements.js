@@ -1,247 +1,35 @@
+import albumsData from './albums.js'
 import labData from './lab.js'
-import projectsData from './projects.js'
+import islandsData from './islands.js'
 
 const hasServer = !!import.meta.env.VITE_SERVER_URL
 
+// [ name, title, description, total, unique ]
 const achievements = [
-    [
-        'landingLeave',
-        'I’m going on an adventure!',
-        'Get out of the landing area.',
-        1
-    ],
-    [
-        'areas',
-        'Traveler',
-        'Visit every area.',
-        13,
-        true // Unique
-    ],
-    [
-        'projects',
-        'But can you fix the wifi?',
-        'Check every project in the <strong>projects</strong> area.',
-        projectsData.length,
-        true // Unique
-    ],
-    [
-        'lab',
-        'I\'m a bit of a scientist myself',
-        'Check every project in the <strong>lab</strong> area.',
-        labData.length,
-        true // Unique
-    ],
-    [
-        'cookie',
-        'Wake & bake',
-        'Accept <strong>1</strong> cookies.',
-        1
-    ],
-    [
-        'cookie',
-        'Making some dough',
-        'Accept <strong>10</strong> cookies.',
-        10
-    ],
-    [
-        'cookie',
-        'So baked right now',
-        'Accept <strong>100</strong> cookies.',
-        100
-    ],
-    [
-        'cookie',
-        'Cookie Clicker',
-        'Accept <strong>1000</strong> cookies.',
-        1000
-    ],
-    [
-        'whisper',
-        'It\'s About Sending A Message',
-        'Post a whisper.',
-        1
-    ],
-    [
-        'sea',
-        'Under the sea',
-        'Go make friend with the fishes.',
-        1
-    ],
-    [
-        'upsideDown',
-        'Turtle',
-        'Get upside down.',
-        1
-    ],
-    [
-        'frontFlip',
-        'Teeth first',
-        'Do a front flip and land on your 4 wheels.',
-        1
-    ],
-    [
-        'backFlip',
-        'Flip of faith',
-        'Do a back flip and land on your 4 wheels.',
-        1
-    ],
-    [
-        'suspensions',
-        'Lowrider',
-        'Use the vehicle suspensions.',
-        4
-    ],
-    [
-        'honk',
-        'Honk',
-        'Honk me like one of your french driver.',
-        10
-    ],
-    [
-        'explosiveCrates',
-        'Great Explosion Murder God Dynamight',
-        'Blow up every explosive crate.',
-        20,
-        true // Unique
-    ],
-    [
-        'goHigh',
-        'Limit the sky',
-        'Reach <strong>15 meters</strong> high.',
-        15
-    ],
-    [
-        'strike',
-        'F*** it, dude. Let\'s go bowling',
-        'Accomplished a strike.',
-        1
-    ],
-    [
-        'toiletDown',
-        'Do not disturb',
-        'Knock down the latrine.',
-        1
-    ],
-    [
-        'circuitFinish',
-        'Participation medal',
-        'Finish a race.',
-        1
-    ],
-    [
-        'circuitFinishFast',
-        'KA-CHOW!',
-        'Finish a race in less than <strong>30s</strong>.',
-        1
-    ],
-    [
-        'circuitLeaderboard',
-        'Early Bird gets the Worm',
-        'Make it to the leaderboard.',
-        1
-    ],
-    [
-        'fullDay',
-        'Don’t you have work to do?',
-        'Spend a full day cycle here in one go.',
-        1
-    ],
-    [
-        'distanceDriven',
-        'Baby step',
-        'Drive 1km.',
-        1
-    ],
-    [
-        'distanceDriven',
-        'Are we there yet?',
-        'Drive 10km.',
-        10
-    ],
-    [
-        'distanceDriven',
-        'Honey, I’m home!',
-        'Drive 100km.',
-        100
-    ],
-    [
-        'sacrifice',
-        'One for the god of Chaos',
-        'Sacrifice yourself into the altar.',
-        1
-    ],
-    [
-        'cataclysm',
-        'Witness me!',
-        'Witness a cataclysm',
-        1
-    ],
-    [
-        'weatherSnow',
-        'Do you want to build a snowman?',
-        'Witness snowy weather.',
-        1
-    ],
-    [
-        'weatherRain',
-        'I’m singing in the rain',
-        'Witness a rainy weather.',
-        1
-    ],
-    [
-        'lightning',
-        '1.21 Gigawatts!',
-        'Get hit by a lightning.',
-        1
-    ],
-    [
-        'waterfall',
-        'Gamer instinct',
-        'What did you expect? A treasure?',
-        1
-    ],
-    [
-        'fan',
-        'You’re my only fan',
-        'Spawn a fan.',
-        1
-    ],
-    [
-        'reset',
-        'Clean your room',
-        'Put back everything as it was.',
-        1
-    ],
-    [
-        'statueDown',
-        'Revolution!',
-        'Tear that statue down.',
-        1
-    ],
-    [
-        'konami',
-        'Up up down down…',
-        'You know the rest.',
-        1
-    ],
-    [
-        'debug',
-        'It\'s not a bug, it\'s a feature',
-        'Access the debug UI.',
-        1
-    ],
-    [
-        'hacker',
-        'Hacker',
-        'This one can’t be achieved.',
-        1
-    ],
+    [ 'landingLeave', 'Xuất sơn', 'Rời khỏi Sơn môn.', 1 ],
+    [ 'areas', 'Vân du tứ hải', 'Đặt chân lên mọi hòn đảo.', islandsData.length, true ],
+    [ 'projects', 'Đọc vạn quyển sách', 'Mở mọi album trong <strong>Tàng Kinh Các</strong>.', albumsData.length, true ],
+    [ 'lab', 'Luyện đan sư', 'Xem mọi thử nghiệm trong <strong>Đan Phòng</strong>.', labData.filter(experiment => experiment.url).length, true ],
+    [ 'whisper', 'Truyền âm nhập mật', 'Để lại một lời nhắn.', 1 ],
+    [ 'suspensions', 'Kiếm vũ', 'Dùng các phím số để nghiêng kiếm.', 4 ],
+    [ 'goHigh', 'Đăng thiên', 'Bay cao <strong>15 mét</strong>.', 15 ],
+    [ 'fullDay', 'Quên cả thời gian', 'Ở lại trọn một ngày đêm.', 1 ],
+    [ 'distanceDriven', 'Sơ học ngự kiếm', 'Bay được 1km.', 1 ],
+    [ 'distanceDriven', 'Nhật hành thập lý', 'Bay được 10km.', 10 ],
+    [ 'distanceDriven', 'Kiếm tiên', 'Bay được 100km.', 100 ],
+    [ 'cataclysm', 'Thiên địa đại biến', 'Chứng kiến một trận đại biến.', 1 ],
+    [ 'weatherSnow', 'Đạp tuyết vô ngân', 'Gặp một ngày tuyết rơi.', 1 ],
+    [ 'weatherRain', 'Thính vũ', 'Gặp một ngày mưa.', 1 ],
+    [ 'lightning', 'Độ kiếp', 'Bị sét đánh trúng.', 1 ],
+    [ 'reset', 'Hồi quy bản nguyên', 'Đưa mọi thứ về như cũ.', 1 ],
+    [ 'konami', 'Thượng thượng hạ hạ…', 'Phần còn lại bạn biết rồi đấy.', 1 ],
+    [ 'debug', 'Khai thiên nhãn', 'Mở giao diện debug.', 1 ],
 ]
 
-// Leave out what can't be achieved: empty areas and features needing the server
+// Leave out what can't be achieved: empty islands and features needing the server
 export default achievements.filter(([ name, title, description, total ]) =>
 {
-    if(!hasServer && [ 'whisper', 'circuitLeaderboard', 'cataclysm' ].includes(name))
+    if(!hasServer && [ 'whisper', 'cataclysm' ].includes(name))
         return false
 
     return total > 0

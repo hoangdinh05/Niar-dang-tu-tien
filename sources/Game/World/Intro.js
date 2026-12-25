@@ -123,80 +123,70 @@ export class Intro
 
         // Texture
         this.text.textures = new Map()
-        this.text.updateTexture = async () =>
+        this.text.updateTexture = () =>
         {
-            // Define name
-            let name = 'mouseKeyboard'
-            
+            const lines = [ 'Bấm vào vòng', 'để ngự kiếm' ]
+
             if(this.game.inputs.mode === Inputs.MODE_GAMEPAD)
-            {
-                if(this.game.inputs.gamepad.type === 'xbox')
-                {
-                    name = 'gamepadXbox'
-                }
-                else
-                {
-                    name = 'gamepadPlaystation'
-                }
-            }
+                lines[0] = this.game.inputs.gamepad.type === 'xbox' ? 'Nhấn A' : 'Nhấn ✕'
             else if(this.game.inputs.mode === Inputs.MODE_TOUCH)
-            {
-                name = 'touch'
-            }
+                lines[0] = 'Chạm vào vòng'
 
-            // Load, set and save texture
-            let cachedTexture = this.text.textures.get(name)
-            if(!cachedTexture)
-            {
-                const loader = this.game.resourcesLoader.getLoader('textureKtx')
-                
-                const resourcePath = `intro/${name}Label.ktx`
-                loader.load(
-                    resourcePath,
-                    (loadedTexture) =>
-                    {
-                        this.text.textures.set(name, loadedTexture)
+            const name = lines[0]
 
-                        // Update material and mesh
-                        material.outputNode = Fn(() =>
-                        {
-                            texture(loadedTexture, vec2(uv().x, uv().y.oneMinus())).r.lessThan(0.5).discard()
-                            return vec4(1)
-                        })()
-                        material.needsUpdate = true
-                        mesh.visible = true
-                    }
-                )
-            }
-            else
-            {
-                // Update material and mesh
-                material.outputNode = Fn(() =>
-                {
-                    texture(cachedTexture, vec2(uv().x, uv().y.oneMinus())).r.lessThan(0.5).discard()
-                    return vec4(1)
-                })()
-                material.needsUpdate = true
-            }
+            // Draw and save texture
+            if(!this.text.textures.has(name))
+                this.text.textures.set(name, this.createTextTexture(lines))
 
+            // Update material and mesh
+            material.outputNode = Fn(() =>
+            {
+                texture(this.text.textures.get(name), uv()).r.lessThan(0.5).discard()
+                return vec4(1)
+            })()
+            material.needsUpdate = true
         }
-
-        this.text.updateTexture()
 
         // Material
         const material = new THREE.MeshBasicNodeMaterial({
             transparent: true
         })
 
+        this.text.updateTexture()
+
         this.game.inputs.gamepad.events.on('typeChange', this.text.updateTexture)
         this.game.inputs.events.on('modeChange', this.text.updateTexture)
 
         const mesh = new THREE.Mesh(geometry, material)
-        mesh.visible = false
 
         this.label.add(mesh)
 
         this.text.mesh = mesh
+    }
+
+    createTextTexture(lines)
+    {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1024
+        canvas.height = 512
+
+        const context = canvas.getContext('2d')
+        context.fillStyle = '#000000'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        context.font = '700 150px "Charm"'
+        context.fillStyle = '#ffffff'
+        context.textAlign = 'center'
+        context.textBaseline = 'middle'
+
+        lines.forEach((line, index) =>
+        {
+            context.fillText(line, canvas.width * 0.5, canvas.height * 0.5 + (index - (lines.length - 1) * 0.5) * 190)
+        })
+
+        const textTexture = new THREE.CanvasTexture(canvas)
+        textTexture.anisotropy = 4
+
+        return textTexture
     }
 
     setSoundButton()

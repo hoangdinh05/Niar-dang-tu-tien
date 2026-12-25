@@ -26,7 +26,7 @@ export class Options
     {
         const element = this.element.querySelector('.js-quality-toggle')
         const text = element.querySelector('span')
-        text.textContent = this.game.quality.level === 0 ? 'High' : 'Low'
+        text.textContent = this.game.quality.level === 0 ? 'Cao' : 'Thấp'
 
         element.addEventListener('click', () =>
         {
@@ -35,7 +35,7 @@ export class Options
 
         this.game.quality.events.on('change', () =>
         {
-            text.textContent = this.game.quality.level === 0 ? 'High' : 'Low'
+            text.textContent = this.game.quality.level === 0 ? 'Cao' : 'Thấp'
         })
     }
 
@@ -73,7 +73,7 @@ export class Options
             text.textContent = 'WebGL'
 
             const tooltip = element.querySelector('.js-tooltip')
-            tooltip.innerHTML = /* html */`Your browser is <strong>not compatible</strong> with WebGPU resulting in performance loss`
+            tooltip.innerHTML = /* html */`Trình duyệt <strong>chưa hỗ trợ</strong> WebGPU nên trang chạy chậm hơn`
         }
     }
 
@@ -90,17 +90,17 @@ export class Options
                 element.classList.add('is-success')
                 element.classList.remove('is-danger')
                 
-                text.textContent = 'Online'
+                text.textContent = 'Đang bật'
 
-                tooltip.innerHTML = /* html */`Enjoy the <strong>multiplayer</strong> features`
+                tooltip.innerHTML = /* html */`Dùng được các tính năng <strong>nhiều người</strong>`
             }
             else
             {
                 element.classList.remove('is-success')
                 element.classList.add('is-danger')
-                text.textContent = 'Offline'
+                text.textContent = 'Đang tắt'
 
-                tooltip.innerHTML = /* html */`Should be back soon`
+                tooltip.innerHTML = /* html */`Sẽ sớm trở lại`
             }
         }
 

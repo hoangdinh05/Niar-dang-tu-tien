@@ -7,8 +7,8 @@ export class Water
     {
         this.game = Game.getInstance()
 
-        this.surfaceElevation = -0.3
-        this.depthElevation = -1.5
+        this.surfaceElevation = -0.8 // Top of the clouds
+        this.depthElevation = -2.5
 
         this.surfaceElevationUniform = uniform(this.surfaceElevation)
         this.surfaceThicknessUniform = uniform(0.013)

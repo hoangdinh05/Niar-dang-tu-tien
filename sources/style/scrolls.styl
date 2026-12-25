@@ -1,0 +1,234 @@
+/**
+ * Modals opened on the islands
+ */
+.modal.scroll
+    position relative
+    width @css{ min(860px, calc(100vw - 40px)) }
+
+    @media only screen and (max-width 520px)
+        width calc(100vw - 16px)
+
+    .scroll-inner
+        max-height 82vh
+        padding 28px 40px 36px
+        overflow-y auto
+        overscroll-behavior contain
+        background radial-gradient(ellipse at top left, #143a38, #0a2226)
+
+        @media only screen and (max-width 520px)
+            padding 18px 18px 24px
+
+    // Same frame as the menu, with golden rods like a scroll
+    &::before
+    &::after
+        content ''
+        display block
+        height 10px
+        margin 0 -8px
+        border-radius 5px
+        background linear-gradient(#ffe3a3, #b9802c)
+
+        @media only screen and (max-width 520px)
+            margin 0
+
+    .close
+        position absolute
+        top 26px
+        right 24px
+        width 40px
+        height 40px
+        opacity 0.7
+        z-index 1
+
+        @media only screen and (max-width 520px)
+            top 16px
+            right 8px
+
+        html:not(.is-mode-touch) &:hover
+            opacity 1
+
+        .icon.is-xbox
+            display none
+
+        .is-mode-gamepad.is-gamepad-xbox &
+            .icon.is-default
+                display none
+
+            .icon.is-xbox
+                display inline
+
+    .title
+        margin-bottom 0.35em
+        padding-right 40px
+        color #ffe3a3
+
+    .back
+        margin-bottom 0.5em
+        padding-right 50px
+        font-size 0.9rem
+        text-align left
+        opacity 0.75
+
+        html:not(.is-mode-touch) &:hover
+            opacity 1
+
+    button:focus-visible
+    a:focus-visible
+        outline 2px solid #ffe3a3
+        outline-offset 3px
+
+    .albums-grid
+        display grid
+        grid-template-columns repeat(auto-fill, minmax(200px, 1fr))
+        gap 20px
+        margin-bottom 1em
+
+        @media only screen and (max-width 520px)
+            grid-template-columns repeat(2, 1fr)
+            gap 12px
+
+    .album-card
+        display block
+        text-align left
+        text-decoration none
+        color inherit
+
+        .picture
+            display block
+            aspect-ratio 4 / 3
+            margin-bottom 8px
+            overflow hidden
+            border 1px solid alpha(#ffe3a3, 0.45)
+            background #1d5a52
+
+            img
+                display block
+                width 100%
+                height 100%
+                object-fit cover
+                transition transform 0.3s
+
+        html:not(.is-mode-touch) &:hover
+            .picture img
+                transform scale(1.05)
+
+        .name
+            display block
+            font-weight 700
+
+        .details
+            display block
+            font-size 0.8rem
+            opacity 0.7
+
+    .photos-grid
+        display grid
+        grid-template-columns repeat(auto-fill, minmax(130px, 1fr))
+        gap 8px
+        margin-bottom 1em
+
+        .photo
+            aspect-ratio 1
+            overflow hidden
+            background #1d5a52
+
+            img
+                display block
+                width 100%
+                height 100%
+                object-fit cover
+
+            html:not(.is-mode-touch) &:hover
+                opacity 0.85
+
+    .photo-viewer
+        position relative
+        height 58vh
+        touch-action pan-y
+
+        .full
+            display block
+            width 100%
+            height 100%
+            object-fit contain
+            -webkit-user-select none
+            user-select none
+
+        .arrow
+            position absolute
+            top calc(50% - 26px)
+            width 44px
+            height 52px
+            font-size 34px
+            line-height 1
+            background alpha(#0a2226, 0.7)
+
+            &.is-previous
+                left 0
+
+            &.is-next
+                right 0
+
+            html:not(.is-mode-touch) &:hover
+                background #1d5a52
+
+    .photo-footer
+        display flex
+        justify-content space-between
+        gap 20px
+        padding-top 12px
+        font-size 0.9rem
+
+        .count
+            white-space nowrap
+            opacity 0.7
+
+    .milestones
+        list-style none
+        padding-left 22px
+        border-left 1px solid alpha(#ffe3a3, 0.5)
+
+        .milestone
+            position relative
+            padding-bottom 1.4em
+
+            &::before
+                content ''
+                position absolute
+                left -28px
+                top 7px
+                width 10px
+                height 10px
+                background #6ff0cd
+                transform rotate(45deg)
+
+            .realm
+                color #6ff0cd
+                font-size 0.85rem
+
+            .details
+                opacity 0.75
+
+    .experiments
+        display grid
+        gap 18px
+
+        .experiment
+            display flex
+            align-items flex-start
+            gap 18px
+            color inherit
+            text-decoration none
+
+            img
+                width 180px
+                aspect-ratio 16 / 9
+                object-fit cover
+                flex-shrink 0
+
+                @media only screen and (max-width 520px)
+                    width 110px
+
+            .text
+                margin 0
+                opacity 0.8

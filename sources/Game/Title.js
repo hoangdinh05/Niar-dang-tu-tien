@@ -40,12 +40,12 @@ export class Title
             {
                 if(i === this.carPosition)
                 {
-                    line.push({ character: '🚗', size: 4, position: i })
+                    line.push({ character: '🗡️', size: 4, position: i })
                 }
 
                 if((i - offsetRounded) % this.objectInterval === 0)
                 {
-                    line.push({ character: '🌳', size: 4, position: i })
+                    line.push({ character: '☁️', size: 4, position: i })
                 }
             }
 
@@ -90,7 +90,7 @@ export class Title
     }
 }
 
-// 🌳 = 11
+// ☁️ = 11
 // . = 40
 // ⚬ = ?
 // ● = ?

@@ -1,33 +1,30 @@
 import * as THREE from 'three/webgpu'
+import { alea } from 'seedrandom'
 import { Game } from '../Game.js'
+import islets from '../../data/islets.js'
 import { Floor } from './Floor.js'
 import { Grid } from './Grid.js'
 import { Grass } from './Grass.js'
 import { color, float, Fn, instance, normalWorld, positionLocal, texture, vec3, vec4 } from 'three/tsl'
-import { WaterSurface } from './WaterSurface.js'
-import { Areas } from './Areas/Areas.js'
 import { WindLines } from './WindLines.js'
 import { Leaves } from './Leaves.js'
 import { Lightnings } from './Lightnings.js'
 import { Snow } from './Snow.js'
 import { Whispers } from './Whispers.js'
-import { VisualVehicle } from './VisualVehicle.js'
-import { VisualTornado } from './VisualTornado.js'
 import { Flowers } from './Flowers.js'
-import { Bricks } from './Bricks.js'
 import { Trees } from './Trees.js'
 import { Bushes } from './Bushes.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { Fireballs } from './Fireballs.js'
-import { ExplosiveCrates } from './ExplosiveCrates.js'
 import { RainLines } from './RainLines.js'
 import { Confetti } from './Confetti.js'
 import { Intro } from './Intro.js'
-import { PoleLights } from './PoleLights.js'
-import { Lanterns } from './Lanterns.js'
-import { Fences } from './Fences.js'
-import { Benches } from './Benches.js'
-import { Scenery } from './Scenery.js'
+import { SwordRider } from './SwordRider.js'
+import { CloudSea } from './CloudSea.js'
+import { Builder } from './Builder.js'
+import { IslandProps } from './IslandProps.js'
+import { Ambience } from './Ambience.js'
+import { SocialLinks } from './SocialLinks.js'
 
 export class World
 {
@@ -53,9 +50,14 @@ export class World
         }
         else if(step === 1)
         {
-            this.visualVehicle = new VisualVehicle(this.game.resources.vehicle.scene)
+            this.keepOnLand()
+            this.scatterOnLand()
+
+            const resources = this.game.resources
+
+            this.swordRider = new SwordRider()
             this.floor = new Floor()
-            this.waterSurface = new WaterSurface()
+            this.cloudSea = new CloudSea()
             this.grass = new Grass()
             this.windLines = new WindLines()
             this.confetti = new Confetti()
@@ -64,26 +66,119 @@ export class World
             this.lightnings = new Lightnings()
             this.fireballs = new Fireballs()
             this.snow = new Snow()
-            this.visualTornado = new VisualTornado()
             this.bushes = new Bushes()
-            this.birchTrees = new Trees('Birch Tree', this.game.resources.birchTreesVisualModel.scene, this.game.resources.birchTreesReferencesModel.scene.children, '#ff4f2b', '#ff903f')
-            this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.game.resources.oakTreesReferencesModel.scene.children, '#b4b536', '#d8cf3b')
-            this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.game.resources.cherryTreesReferencesModel.scene.children, '#ff6d6d', '#ff9990')
+            this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), '#1f7f6d', '#7fd6a4')
+            this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), '#ff8fa8', '#ffd3dc')
             this.flowers = new Flowers()
-            this.bricks = new Bricks()
-            this.fences = new Fences()
-            this.benches = new Benches()
-            this.explosiveCrates = new ExplosiveCrates()
-            this.poleLights = new PoleLights()
-            this.lanterns = new Lanterns()
-            this.scenery = new Scenery()
-            this.areas = new Areas()
+            this.builder = new Builder()
+            this.islandProps = new IslandProps(this.builder)
+            this.socialLinks = new SocialLinks(this.builder)
+            this.ambience = new Ambience(this.builder)
         }
         else if(step === 2)
         {
             if(this.game.server.enabled)
                 this.whispers = new Whispers()
         }
+    }
+
+    // The models are still placed for the original map: get rid of everything out of the islands or in the middle of a path
+    keepOnLand()
+    {
+        const names = [ 'bushesReferences', 'flowersReferencesModel', 'oakTreesReferencesModel', 'cherryTreesReferencesModel' ]
+
+        for(const name of names)
+        {
+            const scene = this.game.resources[name].scene
+            const margin = name === 'bushesReferences' ? 1.4 : 0
+
+            for(const child of [...scene.children])
+            {
+                if(!this.game.terrain.islands.isOnLand(child.position) || this.game.terrain.islands.getPath(child.position.x, child.position.z, margin) > 0.5)
+                    child.removeFromParent()
+            }
+        }
+    }
+
+    // Bushes and flowers of the new islands, copied from the ones of the landing
+    scatterOnLand()
+    {
+        const islands = this.game.terrain.islands
+        const rng = new alea('scatterOnLand')
+
+        for(const [ name, density ] of [ [ 'bushesReferences', 0.022 ], [ 'flowersReferencesModel', 0.016 ] ])
+        {
+            const scene = this.game.resources[name].scene
+            const templates = [...scene.children]
+
+            for(const island of islands.items)
+            {
+                if(island.name === 'landing')
+                    continue
+
+                const count = Math.round(Math.PI * island.radius ** 2 * density)
+
+                for(let i = 0; i < count; i++)
+                {
+                    const angle = rng() * Math.PI * 2
+                    const radius = (0.45 + Math.sqrt(rng()) * 0.5) * island.radius
+                    const x = island.position[0] + Math.cos(angle) * radius
+                    const z = island.position[1] + Math.sin(angle) * radius
+
+                    if(islands.getShoreDistance(x, z) < 2 || islands.getPath(x, z, 1.5) > 0)
+                        continue
+
+                    const reference = templates[Math.floor(rng() * templates.length)].clone()
+                    reference.position.x = x
+                    reference.position.z = z
+                    reference.updateMatrix()
+                    reference.updateMatrixWorld()
+                    scene.add(reference)
+                }
+            }
+        }
+    }
+
+    getTreesReferences(type, model)
+    {
+        // Trees of the original map only fit the first two islands
+        const islands = this.game.terrain.islands.items
+        const references = model.scene.children.filter(child => islands.some(island =>
+            [ 'landing', 'projects' ].includes(island.name) &&
+            this.game.terrain.islands.getPath(child.position.x, child.position.z, 1.5) === 0 &&
+            (island.name !== 'landing' || child.position.x + child.position.z < 88) && // Not between the camera and the lobby
+            Math.hypot(child.position.x - island.position[0], child.position.z - island.position[1]) < island.radius * 1.2
+        ))
+
+        for(const island of islands)
+        {
+            for(const tree of island.trees.filter(tree => tree.type === type))
+            {
+                const reference = new THREE.Object3D()
+                reference.position.set(tree.position[0], 0, tree.position[1])
+                reference.rotation.y = tree.position[0] * 1.7
+                reference.updateMatrix()
+                reference.updateMatrixWorld()
+                references.push(reference)
+            }
+        }
+
+        // Small ones on the floating islets
+        if(type === 'cherry')
+        {
+            for(const islet of islets.filter(islet => islet.waterfall))
+            {
+                const reference = new THREE.Object3D()
+                reference.position.set(islet.position[0] + (islet.kiosk ? 0.9 : - 0.5), islet.y + islet.radius * 0.18, islet.position[1] - (islet.kiosk ? 1.5 : 0.6))
+                reference.rotation.y = islet.position[0]
+                reference.scale.setScalar(islet.kiosk ? 0.42 : 0.55)
+                reference.updateMatrix()
+                reference.updateMatrixWorld()
+                references.push(reference)
+            }
+        }
+
+        return references
     }
 
     setPhysicalFloor()

@@ -288,7 +288,7 @@ export class View
         this.zoom.ratio = this.zoom.baseRatio
         this.zoom.smoothedRatio = this.zoom.baseRatio
         this.zoom.speedAmplitude = - 0.4
-        this.zoom.speedEdge = { min: 5, max: 40 }
+        this.zoom.speedEdge = { min: 5, max: 22 }
         this.zoom.sensitivity = 0.05
         this.zoom.toggle = 0
         this.zoom.toggleLast = -1

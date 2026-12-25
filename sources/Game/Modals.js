@@ -23,9 +23,11 @@ export class Modals
         this.setItems()
         this.preopen()
         
-        this.element.addEventListener('transitionend', () =>
+        this.element.addEventListener('transitionend', (event) =>
         {
-            this.onTransitionEnded()
+            // Not the transitions of what is inside
+            if(event.target === this.element)
+                this.onTransitionEnded()
         })
     }
 

@@ -500,7 +500,7 @@ export class Achievements
         })
 
         this.sounds.paint = this.game.audio.register({
-            path: 'sounds/vehicle/paint/Spray Paint 14.mp3',
+            path: 'sounds/swoosh/Swoosh 02.mp3',
             autoplay: false,
             loop: false,
             volume: 0.4,
@@ -521,17 +521,17 @@ export class Achievements
 
             if(clickCount === 1)
             {
-                button.textContent = 'Are you sure?'
+                button.textContent = 'Chắc chứ?'
             }
 
             else if(clickCount === 2)
             {
-                button.textContent = 'Definitely?'
+                button.textContent = 'Chắc chắn luôn?'
             }
 
             else if(clickCount === 3)
             {
-                button.textContent = 'Done!'
+                button.textContent = 'Đã xóa!'
                 clickCount = 0
                 this.reset()
             }
@@ -542,7 +542,7 @@ export class Achievements
             event.preventDefault()
             clickCount = 0
 
-            button.textContent = 'Reset achievements'
+            button.textContent = 'Xóa thành tựu'
         })
     }
 
@@ -591,11 +591,8 @@ export class Achievements
         this.rewards.update()
 
         const landingLeaveAchievement = this.groups.get('landingLeave')
-        if(landingLeaveAchievement && this.game.world.areas.landing)
-        {
-            if(!this.game.world.areas.landing.isIn)
-                landingLeaveAchievement.setProgress(1)
-        }
+        if(landingLeaveAchievement && this.game.world.islandProps && this.game.world.islandProps.currentIsland !== 'landing')
+            landingLeaveAchievement.setProgress(1)
 
         const debugAchievement = this.groups.get('debug')
         if(debugAchievement && this.game.debug.active)

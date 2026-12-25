@@ -23,9 +23,10 @@ const getRotationMatrix = Fn(([u, v]) =>
 
 export class Trails
 {
-    constructor()
+    constructor({ colors = null, emissive = 5 } = {})
     {
         this.game = Game.getInstance()
+        this.gradientTexture = colors ? this.createGradientTexture(colors) : this.game.materials.gradientTexture
 
         if(this.game.debug.active)
         {
@@ -38,7 +39,7 @@ export class Trails
         this.subdivisions = 32
         this.texel = 1 / this.subdivisions
         this.distanceThrottle = 0.4
-        this.emissiveMultiplier = uniform(5)
+        this.emissiveMultiplier = uniform(emissive)
         this.fresnelOffset = uniform(0.25)
         this.decay = 0.2
         this.items = []
@@ -56,6 +57,40 @@ export class Trails
             this.debugPanel.addBinding(this.fresnelOffset, 'value', { label: 'fresnelOffset', min: 0, max: 1, step: 0.01 })
             this.debugPanel.addBinding(this, 'decay', { min: 0, max: 1, step: 0.001 })
         }
+    }
+
+    // First color next to the start of the trail
+    createGradientTexture(colors)
+    {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1
+        canvas.height = 16
+
+        const gradientTexture = new THREE.CanvasTexture(canvas)
+        gradientTexture.colorSpace = THREE.SRGBColorSpace
+        this.drawGradient(gradientTexture, colors)
+
+        return gradientTexture
+    }
+
+    drawGradient(gradientTexture, colors)
+    {
+        const canvas = gradientTexture.image
+        const context = canvas.getContext('2d')
+        const gradient = context.createLinearGradient(0, 0, 0, canvas.height)
+
+        for(let i = 0; i < colors.length; i++)
+            gradient.addColorStop(i / (colors.length - 1), colors[i])
+
+        context.fillStyle = gradient
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        gradientTexture.needsUpdate = true
+    }
+
+    // Only for trails created with their own colors
+    setColors(colors)
+    {
+        this.drawGradient(this.gradientTexture, colors)
     }
 
     setGeometry()
@@ -125,7 +160,7 @@ export class Trails
                 0.5,
                 ratio.oneMinus().sub(fresnel.oneMinus().mul(this.fresnelOffset))
             )
-            const baseColor = texture(this.game.materials.gradientTexture, gradientUv).rgb.mul(this.emissiveMultiplier)
+            const baseColor = texture(this.gradientTexture, gradientUv).rgb.mul(this.emissiveMultiplier)
             
             return vec4(vec3(baseColor), ratio.oneMinus().mul(alpha))
         })()

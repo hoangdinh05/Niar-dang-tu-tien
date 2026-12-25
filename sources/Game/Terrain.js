@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
+import { Islands } from './Islands.js'
 import MeshGridMaterial, { MeshGridMaterialLine } from './Materials/MeshGridMaterial.js'
 import { color, Fn, mix, round, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl'
 
@@ -11,6 +12,7 @@ export class Terrain
 
         this.subdivision = 128
         this.size = 192
+        this.islands = new Islands(this.size)
 
         if(this.game.debug.active)
         {
@@ -43,9 +45,9 @@ export class Terrain
         const context = canvas.getContext('2d')
 
         this.colors = [
-            { stop: 0.1, value: '#ffa94e' },
-            { stop: 0.3, value: '#5bc2b9' },
-            { stop: 0.9, value: '#13375f' },
+            { stop: 0.1, value: '#e9dcb6' },
+            { stop: 0.25, value: '#8a9f96' },
+            { stop: 0.9, value: '#3f6f6e' },
         ]
 
         const update = () =>
@@ -82,7 +84,7 @@ export class Terrain
 
     setNodes()
     {
-        this.grassColorUniform = uniform(color('#b8b62e'))
+        this.grassColorUniform = uniform(color('#4fb287'))
         this.tracksDelta = uniform(vec2(0))
 
         const worldPositionToUvNode = Fn(([position]) =>
@@ -93,7 +95,7 @@ export class Terrain
         this.terrainNode = Fn(([position]) =>
         {
             const textureUv = worldPositionToUvNode(position)
-            const data = texture(this.game.resources.terrainTexture, textureUv)
+            const data = texture(this.islands.texture, textureUv)
 
             // Wheel tracks
             const groundDataColor = texture(

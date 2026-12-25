@@ -59,7 +59,7 @@ ${socials}
 ╔═ Some more links ═════╗
 ║ Rapier (Physics library)  ⇒ https://rapier.rs/
 ║ Howler.js (Audio library) ⇒ https://howlerjs.com/
-║ Amatic SC (Fonts)         ⇒ https://fonts.google.com/specimen/Amatic+SC
+║ Charm (Fonts)             ⇒ https://fonts.google.com/specimen/Charm
 ║ Nunito (Fonts).           ⇒ https://fonts.google.com/specimen/Nunito?query=Nunito
 ╚═══════════════════════╝
 `
@@ -67,7 +67,7 @@ let finalText = ''
 let finalStyles = []
 const stylesSet = {
     letter: 'color: #ffffff; font: 400 1em monospace;',
-    pipe: 'color: #D66FFF; font: 400 1em monospace;',
+    pipe: 'color: #2fb596; font: 400 1em monospace;',
 }
 let currentStyle = null
 for(let i = 0; i < text.length; i++)
