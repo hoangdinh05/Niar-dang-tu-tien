@@ -49,7 +49,7 @@ export class Notifications
         //         4,
         //         () => {
         //             this.game.inputs.interactiveButtons.clearItems()
-        //             this.game.menu.open('achievements')
+        //             this.game.guide.open('achievements')
         //         },
         //         'test1'
         //     )

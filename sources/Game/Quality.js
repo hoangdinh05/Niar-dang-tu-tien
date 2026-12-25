@@ -9,9 +9,8 @@ export class Quality
 
         this.events = new Events()
 
-        const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         const chosen = localStorage.getItem('quality')
-        this.level = chosen !== null ? (chosen === '0' ? 0 : 1) : (isMobile ? 1 : 0) // 0 = highest quality
+        this.level = chosen !== null ? (chosen === '0' ? 0 : 1) : 1 // 0 = highest quality, only when the visitor asks for it
         this.automatic = chosen === null
         this.pixelRatioMaxes = [ 1.5, 1.25, 1 ] // In low quality, from the sharpest
         this.step = 0

@@ -1,0 +1,331 @@
+/**
+ * Buttons with a text, next to the menu, or under the other buttons on narrow screens
+ */
+.label-triggers
+    display flex
+    position absolute
+    top 20px
+    right 54px
+    gap 14px
+    z-index 9
+    pointer-events none
+
+    @media only screen and (max-width 520px)
+        flex-direction column
+        align-items flex-end
+        gap 10px
+        top 170px
+        right 0
+
+.label-trigger
+    display none
+    position relative
+    height 44px
+    pointer-events auto
+    transition opacity 0.15s 0.15s
+    -webkit-user-select none
+    user-select none
+
+    html.input-filter-menu &
+    html.input-filter-modal &
+    html.input-filter-cinematic &
+    html.input-filter-intro &
+        opacity 0
+        pointer-events none
+        transition-delay 0s
+
+        &::before
+        .button-inner
+        .button-inner::before
+        .mark
+            animation-play-state paused
+
+    &:focus-visible
+        outline 2px solid #ffffff
+        outline-offset 3px
+
+    // Behind the button
+    &::before
+        content ''
+        position absolute
+        top 0
+        right 0
+        bottom 0
+        left 0
+
+        @media only screen and (max-width 520px)
+            transform-origin 100% 50%
+
+    .button-inner
+        display flex
+        position relative
+        align-items center
+        gap 7px
+        height 100%
+        padding 0 11px 0 13px
+        color #ffffff
+        background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
+
+        &::after
+            content ''
+            position absolute
+            top 3px
+            right 3px
+            bottom 3px
+            left 3px
+            border 1px solid currentColor
+            opacity 0.35
+            transition opacity 0.15s
+
+            @media only screen and (max-width 520px)
+                right 0
+                border-right none
+
+    html:not(.is-mode-touch) &:hover
+        .button-inner::after
+            opacity 0.8
+
+    .label
+        position relative
+        font-size 0.9rem
+        font-weight 700
+        white-space nowrap
+
+        @media only screen and (max-width 960px)
+            &.is-long
+                display none
+
+        @media only screen and (min-width 961px)
+            &.is-short
+                display none
+
+    .icon
+        width 22px
+        height 22px
+
+/**
+ * "!" button, never stops blinking
+ */
+.guide-trigger
+    html.is-started &
+        display block
+
+    // The bar of the trial takes its place
+    html.is-tribulation &
+        display none
+
+    // Halo
+    &::before
+        box-shadow 0 0 0 3px #ffe08a, 0 0 26px 8px #ffc23d
+        animation guide-halo 1.2s ease-in-out infinite
+
+    .button-inner
+        color #3d2300
+        background linear-gradient(#ffe9a8, #f2b83d)
+
+        // Flash
+        &::before
+            content ''
+            position absolute
+            top 0
+            right 0
+            bottom 0
+            left 0
+            background #ffffff
+            animation guide-flash 1.2s ease-in-out infinite
+
+    .mark
+        display flex
+        position relative
+        align-items center
+        justify-content center
+        width 24px
+        height 24px
+        border-radius 12px
+        font-size 18px
+        font-weight 900
+        line-height 1
+        color #ffe9a8
+        background #8a1f1f
+        animation guide-mark 1.2s ease-in-out infinite
+
+    @media (prefers-reduced-motion: reduce)
+        &::before
+        .button-inner::before
+        .mark
+            animation none
+
+        .button-inner::before
+            opacity 0
+
+@keyframes guide-halo
+    0%, 100%
+        opacity 0
+    50%
+        opacity 1
+
+@keyframes guide-flash
+    0%, 100%
+        opacity 0
+    50%
+        opacity 0.75
+
+@keyframes guide-mark
+    0%, 100%
+        transform none
+    50%
+        transform scale(1.25)
+
+/**
+ * Panel
+ */
+.modal.scroll.guide
+    width @css{ min(760px, calc(100vw - 40px)) }
+
+    @media only screen and (max-width 520px)
+        width calc(100vw - 16px)
+
+    .guide-inner
+        display flex
+        flex-direction column
+        height @css{ min(680px, 84vh) }
+        background radial-gradient(ellipse at top left, var(--back-light), var(--back-dark))
+
+    .guide-tabs
+        display flex
+        flex-shrink 0
+        gap 6px
+        padding 20px 80px 0 40px
+        border-bottom 1px solid alpha(#ffe3a3, 0.35)
+
+        @media only screen and (max-width 520px)
+            gap 0
+            padding 12px 48px 0 6px
+
+        button
+            padding 8px 14px 10px 14px
+            font-weight 700
+            white-space nowrap
+            opacity 0.6
+            border-bottom 3px solid transparent
+            transition opacity 0.15s
+
+            @media only screen and (max-width 520px)
+                flex-grow 1
+                padding 8px 4px 10px 4px
+                font-size 14px
+
+            html:not(.is-mode-touch) &:hover
+                opacity 1
+
+            &.is-active
+                color #ffe3a3
+                border-color #ffe3a3
+                opacity 1
+
+    .guide-content
+        flex-grow 1
+        min-height 0
+        padding 22px 40px 32px 40px
+        overflow-y auto
+        overscroll-behavior contain
+        scrollbar-width thin
+        scrollbar-color var(--back-mid) transparent
+
+        &[hidden]
+            display none
+
+        @media only screen and (max-width 520px)
+            padding 16px 16px 24px 16px
+
+    .features
+        margin 0
+        padding 0
+        list-style none
+
+    .feature
+        display flex
+        align-items center
+        gap 16px
+        padding 14px 0
+        border-top 1px solid alpha(#ffffff, 0.12)
+
+        @media only screen and (max-width 520px)
+            flex-wrap wrap
+            align-items flex-start
+            gap 8px 12px
+
+        .icon
+            display flex
+            flex-shrink 0
+            align-items center
+            justify-content center
+            width 40px
+            color var(--accent-soft)
+
+            @media only screen and (max-width 520px)
+                width 28px
+
+            svg
+            img
+                display block
+                width 28px
+                height 28px
+                object-fit contain
+
+        .description
+            flex 1
+            min-width 0
+
+            // The button goes under the text
+            @media only screen and (max-width 520px)
+                flex-basis calc(100% - 40px)
+
+            p
+                font-size 0.85rem
+                opacity 0.85
+
+        .name
+            font-size 1rem
+            color var(--accent-soft)
+
+        .action
+            flex-shrink 0
+            width 158px
+            min-height 44px
+            padding 6px 10px
+            font-size 0.8rem
+            font-weight 700
+            border 1px solid alpha(#ffe3a3, 0.7)
+            border-radius 6px
+            color #ffe3a3
+            transition background 0.15s
+
+            @media only screen and (max-width 520px)
+                width auto
+                margin-left 40px
+                padding 6px 16px
+
+            html:not(.is-mode-touch) &:hover
+                background alpha(#ffe3a3, 0.15)
+
+    .for-touch
+        display none
+
+    html.is-mode-touch &
+        .for-touch
+            display inline
+
+        .for-keyboard
+            display none
+
+    // The height follows the visible list
+    .tabs-content-item
+        display none
+        position static
+
+        &.is-active
+            display flex
+
+    .achievements-content .title
+        padding-right 0

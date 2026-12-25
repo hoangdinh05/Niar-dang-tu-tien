@@ -10,10 +10,7 @@ export class Options
         this.setSound()
         this.setSeason()
         this.setQuality()
-        this.setRespawn()
         this.setReset()
-        this.setRenderer()
-        this.setServer()
     }
 
     setSound()
@@ -49,17 +46,6 @@ export class Options
         quality.events.on('change', update)
     }
 
-    setRespawn()
-    {
-        const element = this.element.querySelector('.js-respawn')
-
-        element.addEventListener('click', () =>
-        {
-            this.game.player.respawn()
-            this.game.menu.close()
-        })
-    }
-
     setReset()
     {
         const element = this.element.querySelector('.js-reset')
@@ -68,61 +54,6 @@ export class Options
         {
             this.game.reset()
             this.game.menu.close()
-        })
-    }
-
-    setRenderer()
-    {        
-        if(this.game.rendering.renderer.backend.isWebGLBackend)
-        {
-            const element = this.element.querySelector('.js-renderer')
-            element.classList.remove('is-success')
-            element.classList.add('is-danger')
-
-            const text = element.querySelector('span')
-            text.textContent = 'WebGL'
-
-            const tooltip = element.querySelector('.js-tooltip')
-            tooltip.innerHTML = /* html */`Trình duyệt <strong>chưa hỗ trợ</strong> WebGPU nên trang chạy chậm hơn`
-        }
-    }
-
-    setServer()
-    {
-        const element = this.element.querySelector('.js-server')
-        const text = element.querySelector('span')
-        const tooltip = element.querySelector('.js-tooltip')
-        
-        const update = (connected) =>
-        {
-            if(connected)
-            {
-                element.classList.add('is-success')
-                element.classList.remove('is-danger')
-                
-                text.textContent = 'Đang bật'
-
-                tooltip.innerHTML = /* html */`Gửi và đọc được lời nhắn <strong>Truyền âm</strong>`
-            }
-            else
-            {
-                element.classList.remove('is-success')
-                element.classList.add('is-danger')
-                text.textContent = 'Đang tắt'
-
-                tooltip.innerHTML = /* html */`Sẽ sớm trở lại`
-            }
-        }
-
-        update(this.game.server.connected)
-
-        this.game.server.events.on('connected', () =>
-        {
-            update(true)
-        })
-        this.game.server.events.on('disconnected', () =>
-        {
-            update(false)
         })
     }
 }

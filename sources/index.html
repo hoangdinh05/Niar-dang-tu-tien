@@ -99,13 +99,22 @@
             </div>
         </button>
 
-        <!-- Whispers trigger -->
-        <button class="js-whispers-trigger whispers-trigger">
-            <span class="button-inner">
-                <span class="label">Để lại truyền âm</span>
-                <img class="icon" src="ui/whispers/whisper-fill.svg" alt="">
-            </span>
-        </button>
+        <!-- Guide and whispers triggers -->
+        <div class="label-triggers">
+            <button class="js-guide-trigger label-trigger guide-trigger" aria-label="Bấm vào để hiểu hơn về trang này">
+                <span class="button-inner">
+                    <span class="mark" aria-hidden="true">!</span>
+                    <span class="label is-long">Bấm vào để hiểu hơn về trang này</span>
+                    <span class="label is-short">Bấm để hiểu hơn</span>
+                </span>
+            </button>
+            <button class="js-whispers-trigger label-trigger whispers-trigger">
+                <span class="button-inner">
+                    <span class="label">Để lại truyền âm</span>
+                    <img class="icon" src="ui/whispers/whisper-fill.svg" alt="">
+                </span>
+            </button>
+        </div>
 
         <!-- Cultivation -->
         <div class="js-cultivation cultivation">
@@ -165,38 +174,11 @@
                         </div>
                     </button>
 
-                    <!-- Intro -->
+                    <!-- Options -->
                     <button class="js-navigation-item item" data-name="options">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/gear.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Controls -->
-                    <button class="js-navigation-item item" data-name="controls">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/controls/gamepad.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Achievements -->
-                    <button class="js-navigation-item item" data-name="achievements">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/medal.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Behind the scene -->
-                    <button class="js-navigation-item item" data-name="behindTheScene">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/question.svg" loading="lazy">
                             </div>
                         </div>
                     </button>
@@ -214,21 +196,6 @@
                         <!-- Options -->
                         <div class="js-preview preview options-preview">
                             <img class="background" src="ui/previews/options.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Controls -->
-                        <div class="js-preview preview controls-preview">
-                            <img class="background" src="ui/previews/controls.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Achievements -->
-                        <div class="js-preview preview achievements-preview">
-                            <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Behind the scene -->
-                        <div class="js-preview preview behindTheScene-preview">
-                            <img class="background" src="ui/previews/behindTheScene.webp" loading="lazy" draggable="false">
                         </div>
 
                     </div>
@@ -287,349 +254,17 @@
                                         </tr>
                                         <tr>
                                             <td>
-                                                Bị kẹt?
-                                            </td>
-                                            <td>
-                                                <button class="js-respawn button is-small has-tooltip">
-                                                    <div class="tooltip">Đưa bạn về điểm hồi sinh gần nhất</div>
-                                                    Hồi sinh
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                Làm lại
+                                                Reset
                                             </td>
                                             <td>
                                                 <button class="js-reset button is-small has-tooltip">
-                                                    <div class="tooltip">Đưa mọi vật về chỗ cũ</div>
+                                                    <div class="tooltip">Bị kẹt hay muốn làm lại: đưa bạn và mọi vật về chỗ cũ</div>
                                                     Đặt lại
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                Bộ dựng hình
-                                            </td>
-                                            <td>
-                                                <button class="js-renderer button is-small is-disabled is-success has-tooltip">
-                                                    <div class="js-tooltip tooltip">Cho hiệu năng tốt nhất</div>
-                                                    <span>WebGPU</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr class="server-element">
-                                            <td>
-                                                Máy chủ
-                                            </td>
-                                            <td>
-                                                <button class="js-server button is-small is-disabled has-tooltip">
-                                                    <div class="js-tooltip tooltip"></div>
-                                                    <span>Đang chờ</span>
                                                 </button>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
-                            </div>
-                        </div>
-
-                        <!-- Controls -->
-                        <div class="js-content content controls-content">
-                            <div class="content-inner">
-                                <div class="js-tabs tabs">
-                                    <div class="js-tabs-navigation tabs-navigation">
-                                        <button class="js-tabs-navigation-item tab" data-tabs-name="mouse-keyboard">
-                                            <div class="active-background"></div>
-                                            <span class="icon-container">
-                                                <span class="icon icon-mouse-keyboard"></span>
-                                            </span>
-                                            <span class="label">Chuột, bàn phím</span>
-                                        </button>
-                                        <button class="js-tabs-navigation-item tab" data-tabs-name="touch">
-                                            <div class="active-background"></div>
-                                            <span class="icon-container">
-                                                <span class="icon icon-touch"></span>
-                                            </span>
-                                            <span class="label">Điện thoại</span>
-                                        </button>
-                                        <button class="js-tabs-navigation-item tab" data-tabs-name="gamepad">
-                                            <div class="active-background"></div>
-                                            <span class="icon-container">
-                                                <span class="icon icon-gamepad"></span>
-                                            </span>
-                                            <span class="label">Tay cầm</span>
-                                        </button>
-                                    </div>
-                                    <div class="js-tabs-content text text-small tabs-content">
-
-                                        <!-- Mouse / Keyboard -->
-                                        <div class="js-tabs-content-item tabs-content-item mouse-keyboard" data-tabs-name="mouse-keyboard" data-tabs-default>
-                                            <div class="js-tabs-content-inner list">
-                                                <table>
-                                                    <tbody>
-                                                        <tr>
-                                                            <td><span class="key">WASD</span> hoặc <span class="key">MŨI TÊN</span></td>
-                                                            <td>Điều khiển kiếm</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">SHIFT</span></td>
-                                                            <td>Tăng tốc</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">CTRL TRÁI</span> hoặc <span class="key">B</span></td>
-                                                            <td>Phanh</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">SPACE</span></td>
-                                                            <td>Nhảy</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">ENTER</span></td>
-                                                            <td>Mở</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">M</span></td>
-                                                            <td>Bản đồ</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">L</span></td>
-                                                            <td>Tắt tiếng</td>
-                                                        </tr>
-                                                        <tr class="server-element">
-                                                            <td><span class="key">T</span></td>
-                                                            <td>Để lại truyền âm</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">X</span></td>
-                                                            <td>Đột phá khi đủ linh khí</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Y</span></td>
-                                                            <td>Đổi Chính đạo / Tà đạo</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">R</span></td>
-                                                            <td>Hồi sinh</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">PHÍM SỐ</span></td>
-                                                            <td>Nghiêng kiếm</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">KÉO CHUỘT TRÁI</span></td>
-                                                            <td>Xoay góc nhìn</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-
-                                        <!-- Mobile / Tablet -->
-                                        <div class="js-tabs-content-item tabs-content-item touch" data-tabs-name="touch">
-                                            <div class="js-tabs-content-inner list">
-                                                <table>
-                                                    <tbody>
-                                                        <tr>
-                                                            <td><span class="key">Một ngón</span></td>
-                                                            <td>Điều khiển kiếm</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Hai ngón</span></td>
-                                                            <td>Xoay và phóng góc nhìn</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Chạm vào kiếm</span></td>
-                                                            <td>Nhảy</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-
-                                        <!-- Gamepad -->
-                                        <div class="js-tabs-content-item tabs-content-item gamepad" data-tabs-name="gamepad">
-                                            <div class="js-tabs-content-inner list">
-                                            
-                                                <table>
-                                                    <tbody>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">B</span>
-                                                                <span class="is-gamepad-button is-playstation is-icon circle"></span>
-                                                            </td>
-                                                            <td>Tăng tốc</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">Y</span>
-                                                                <span class="is-gamepad-button is-playstation is-icon triangle"></span>
-                                                            </td>
-                                                            <td>Nhảy</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">X</span>
-                                                                <span class="is-gamepad-button is-playstation is-icon square"></span>
-                                                            </td>
-                                                            <td>Phanh</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">A</span>
-                                                                <span class="is-gamepad-button is-playstation is-icon cross"></span>
-                                                            </td>
-                                                            <td>Mở / Thoát</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">LT</span>
-                                                                <span class="is-gamepad-button is-playstation key">L2</span>
-                                                            </td>
-                                                            <td>Lùi</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">RT</span>
-                                                                <span class="is-gamepad-button is-playstation key">R2</span>
-                                                            </td>
-                                                            <td>Tiến</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <span class="is-gamepad-button is-xbox key">LB / RB</span>
-                                                                <span class="is-gamepad-button is-playstation key">L1 / R1</span>
-                                                            </td>
-                                                            <td>Nghiêng kiếm</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Cần trái</span></td>
-                                                            <td>Rẽ</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Cần phải</span></td>
-                                                            <td>Xoay góc nhìn</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Nhấn cần phải</span></td>
-                                                            <td>Phóng to, thu nhỏ</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Select</span></td>
-                                                            <td>Đặt lại</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><span class="key">Start</span></td>
-                                                            <td>Tạm dừng</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Achievements -->
-                        <div class="js-content content achievements-content">
-                            <div class="content-inner">
-                                <div class="title">Thiên Đạo Bảng</div>
-                                <div class="js-global-progress global-progress">
-                                    <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
-                                    <span class="js-time time"></span>
-                                </div>
-                                <div class="rewards-container">
-                                    <div class="title">Kiếm quang</div>
-                                    <div class="rewards">
-                                        <button class="js-reward reward has-tooltip" data-name="jade" data-default aria-label="Thanh ngọc">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #27e0ae 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                        <button class="js-reward reward has-tooltip is-locked" data-name="azure" aria-label="Lam thiên">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #3fa9ff 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                        <button class="js-reward reward has-tooltip is-locked" data-name="gold" aria-label="Hoàng kim">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #ffc23d 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                        <button class="js-reward reward has-tooltip is-locked" data-name="crimson" aria-label="Xích diễm">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #ff4a4a 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                        <button class="js-reward reward has-tooltip is-locked" data-name="violet" aria-label="Tử lôi">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #b06bff 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                        <button class="js-reward reward has-tooltip is-locked" data-name="ink" aria-label="Mặc ảnh">
-                                            <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
-                                            <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #2a3338 55%)"></div>
-                                            <div class="lock">
-                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
-                                            </div>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="js-items items"></div>
-
-                                <div class="horizontal-group">
-                                
-                                    <button class="js-button-reset button button-reset">
-                                        Xóa thành tựu và tu vi
-                                    </button>
-                                    
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Behind the scene -->
-                        <div class="js-content content behindTheScene-content">
-                            <div class="content-inner">
-                                <div class="title">Ghi công</div>
-                                <p class="text">Cảm ơn bạn đã ghé thăm! Đây là nơi ghi ơn những người đi trước đã giúp thế giới này thành hình.</p>
-
-                                <h2 class="title">Bản gốc</h2>
-                                <p class="text">
-                                    Portfolio này dựa trên <a href="https://github.com/brunosimon/folio-2025" target="_blank" rel="noreferrer">folio-2025</a> của <strong>Bruno Simon</strong> (<a href="https://bruno-simon.com" target="_blank" rel="noreferrer">trang web</a>), người thiết kế và dựng nên thế giới gốc rồi chia sẻ theo <a href="https://choosealicense.com/licenses/mit/" target="_blank" rel="noreferrer">giấy phép MIT</a>.
-                                    <br />Quá trình làm được kể lại trong loạt <a href="https://www.youtube.com/playlist?list=PL5nApUt6Z8sTZxEsEMd8x89OCKCAAfNL0" target="_blank" rel="noreferrer">devlog</a> của tác giả.
-                                </p>
-
-                                <h2 class="title">Three.js</h2>
-                                <p class="text">
-                                    <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> là thư viện vẽ nên thế giới 3D này, do <strong>mr.doob</strong> (<a href="https://x.com/mrdoob" target="_blank" rel="noreferrer">X</a>, <a href="https://github.com/mrdoob" target="_blank" rel="noreferrer">GitHub</a>) khởi xướng cùng hàng trăm lập trình viên khác. Trong đó Sunag (<a href="https://x.com/sea3dformat" target="_blank" rel="noreferrer">X</a>, <a href="https://github.com/sunag" target="_blank" rel="noreferrer">GitHub</a>) là người thêm <a href="https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language" target="_blank" rel="noreferrer">TSL</a>, nhờ vậy trang chạy được cả WebGL lẫn WebGPU.
-                                </p>
-
-                                <h2 class="title">Âm nhạc</h2>
-                                <p class="text">
-                                    Nhạc nền do Kounine (<a href="https://linktr.ee/Kounine" target="_blank" rel="noreferrer">Linktree</a>) sáng tác riêng cho portfolio gốc, nay phát hành theo <a href="https://choosealicense.com/licenses/cc0-1.0/" target="_blank" rel="noreferrer">giấy phép CC0</a>. Bạn có thể tải <a href="https://github.com/brunosimon/folio-2025/tree/main/static/sounds/musics" target="_blank" rel="noreferrer">tại đây</a>.
-                                </p>
-
-                                <h2 class="title">Pháp bảo khác</h2>
-                                <ul class="text">
-                                    <li>Vật lý ⇒ <a href="https://rapier.rs" target="_blank" rel="noreferrer">Rapier</a></li>
-                                    <li>Âm thanh ⇒ <a href="https://howlerjs.com" target="_blank" rel="noreferrer">Howler.js</a></li>
-                                    <li>Phông chữ ⇒ <a href="https://fonts.google.com/specimen/Charm" target="_blank" rel="noreferrer">Charm</a> và <a href="https://fonts.google.com/specimen/Nunito" target="_blank" rel="noreferrer">Nunito</a></li>
-                                </ul>
-
-                                <p class="text text-faded text-align-right">
-                                    — Niar
-                                </p>
                             </div>
                         </div>
 
@@ -671,6 +306,358 @@
                 <div class="js-scroll scroll-inner"></div>
             </div>
 
+            <!-- Guide -->
+            <div class="js-modal modal scroll guide" data-name="guide">
+                <button class="js-close close" aria-label="Đóng">
+                    <img class="icon is-default" src="ui/close.svg" alt="">
+                    <span class="icon is-xbox">A</span>
+                </button>
+                <div class="guide-inner">
+                    <div class="guide-tabs" role="tablist" aria-label="Hướng dẫn">
+                        <button class="js-guide-tab" role="tab" data-name="features" aria-controls="guide-features">Khám phá</button>
+                        <button class="js-guide-tab" role="tab" data-name="controls" aria-controls="guide-controls">Điều khiển</button>
+                        <button class="js-guide-tab" role="tab" data-name="achievements" aria-controls="guide-achievements">Thiên Đạo Bảng</button>
+                    </div>
+
+                    <!-- Features -->
+                    <div class="guide-content features-content" id="guide-features" role="tabpanel">
+                        <p class="text">Đây là trang cá nhân 3D của Niar: cưỡi kiếm bay giữa các đảo trên biển mây để khám phá. Dưới đây là những gì bạn làm được.</p>
+                        <ul class="features">
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l-1 4L9 18l-3-3L16 5z"/><path d="M4 13l7 7M7 17l-3 3"/></svg></span>
+                                <div class="description">
+                                    <h3 class="name">Ngự kiếm phi hành</h3>
+                                    <p><span class="for-keyboard">Bay bằng WASD hoặc phím mũi tên, giữ Shift để tăng tốc.</span><span class="for-touch">Kéo một ngón để bay, giữ nút &raquo; để tăng tốc.</span></p>
+                                </div>
+                                <button class="js-guide-action action" data-action="controls">Cách bay</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><img src="ui/map.svg" alt=""></span>
+                                <div class="description">
+                                    <h3 class="name">Bản đồ và các đảo</h3>
+                                    <p>Bay theo đốm sáng trên mây, hoặc mở bản đồ rồi bấm vào tên đảo để tới ngay: Tàng Kinh Các (album ảnh), Đường Cảnh Giới (cột mốc), Đan Phòng (thử nghiệm), Thiên Đạo Bảng (thành tựu).</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="map">Mở bản đồ</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9z"/></svg></span>
+                                <div class="description">
+                                    <h3 class="name">Hình thoi trắng</h3>
+                                    <p>Thấy hình thoi trắng là có thứ để mở. Lại gần rồi <span class="for-keyboard">bấm Enter hoặc bấm vào nó</span><span class="for-touch">chạm vào nó</span>. Các bảng ở Sơn môn dẫn tới mạng xã hội của Niar.</p>
+                                </div>
+                            </li>
+                            <li class="feature server-element">
+                                <span class="icon" aria-hidden="true"><img src="ui/whispers/whisper-fill.svg" alt=""></span>
+                                <div class="description">
+                                    <h3 class="name">Truyền âm</h3>
+                                    <p>Những bong bóng chữ trên mặt đất là lời nhắn của người ghé thăm trước. Bạn cũng để lại một lời được, ngay chỗ mình đang đứng.</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="whispers">Để lại truyền âm</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"/></svg></span>
+                                <div class="description">
+                                    <h3 class="name">Tu vi và độ kiếp</h3>
+                                    <p>Ghé đảo, nhặt đốm linh khí và mở thành tựu để tích linh khí. Đầy thanh ở góc trái thì bấm “Đột phá”, tránh sét để lên cảnh giới mới.</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="cultivation">Xem việc cần làm</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4a10.6 10.6 0 0 1 0 21.2 5.3 5.3 0 0 1 0-10.6 5.3 5.3 0 0 0 0-10.6z" fill="currentColor"/></svg></span>
+                                <div class="description">
+                                    <h3 class="name">Chính đạo và Tà đạo</h3>
+                                    <p>Một thế giới hai màu trời. Đổi qua lại lúc nào cũng được.</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="alignment">Đổi đạo</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span>
+                                <div class="description">
+                                    <h3 class="name">Bốn mùa và lễ</h3>
+                                    <p>Cảnh vật đổi theo mùa thật ngoài đời, Tết và Trung thu có cảnh riêng. Muốn xem mùa khác thì chọn trong Tùy chỉnh.</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="seasons">Chọn mùa</button>
+                            </li>
+                            <li class="feature">
+                                <span class="icon" aria-hidden="true"><img src="ui/medal.svg" alt=""></span>
+                                <div class="description">
+                                    <h3 class="name">Thành tựu và kiếm quang</h3>
+                                    <p>Càng nhiều thành tựu, càng mở thêm màu kiếm quang.</p>
+                                </div>
+                                <button class="js-guide-action action" data-action="achievements">Xem bảng</button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="guide-content controls-content" id="guide-controls" role="tabpanel" hidden>
+                        <div class="js-tabs tabs">
+                            <div class="js-tabs-navigation tabs-navigation">
+                                <button class="js-tabs-navigation-item tab" data-tabs-name="mouse-keyboard">
+                                    <div class="active-background"></div>
+                                    <span class="icon-container">
+                                        <span class="icon icon-mouse-keyboard"></span>
+                                    </span>
+                                    <span class="label">Chuột, bàn phím</span>
+                                </button>
+                                <button class="js-tabs-navigation-item tab" data-tabs-name="touch">
+                                    <div class="active-background"></div>
+                                    <span class="icon-container">
+                                        <span class="icon icon-touch"></span>
+                                    </span>
+                                    <span class="label">Điện thoại</span>
+                                </button>
+                                <button class="js-tabs-navigation-item tab" data-tabs-name="gamepad">
+                                    <div class="active-background"></div>
+                                    <span class="icon-container">
+                                        <span class="icon icon-gamepad"></span>
+                                    </span>
+                                    <span class="label">Tay cầm</span>
+                                </button>
+                            </div>
+                            <div class="js-tabs-content text text-small tabs-content">
+
+                                <!-- Mouse / Keyboard -->
+                                <div class="js-tabs-content-item tabs-content-item mouse-keyboard" data-tabs-name="mouse-keyboard" data-tabs-default>
+                                    <div class="js-tabs-content-inner list">
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td><span class="key">WASD</span> hoặc <span class="key">MŨI TÊN</span></td>
+                                                    <td>Điều khiển kiếm</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">SHIFT</span></td>
+                                                    <td>Tăng tốc</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">CTRL TRÁI</span> hoặc <span class="key">B</span></td>
+                                                    <td>Phanh</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">SPACE</span></td>
+                                                    <td>Nhảy</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">ENTER</span></td>
+                                                    <td>Mở</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">H</span></td>
+                                                    <td>Bảng hướng dẫn này</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">M</span></td>
+                                                    <td>Bản đồ</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">L</span></td>
+                                                    <td>Tắt tiếng</td>
+                                                </tr>
+                                                <tr class="server-element">
+                                                    <td><span class="key">T</span></td>
+                                                    <td>Để lại truyền âm</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">X</span></td>
+                                                    <td>Đột phá khi đủ linh khí</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Y</span></td>
+                                                    <td>Đổi Chính đạo / Tà đạo</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">R</span></td>
+                                                    <td>Hồi sinh</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">PHÍM SỐ</span></td>
+                                                    <td>Nghiêng kiếm</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">KÉO CHUỘT TRÁI</span></td>
+                                                    <td>Xoay góc nhìn</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Mobile / Tablet -->
+                                <div class="js-tabs-content-item tabs-content-item touch" data-tabs-name="touch">
+                                    <div class="js-tabs-content-inner list">
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td><span class="key">Một ngón</span></td>
+                                                    <td>Điều khiển kiếm</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Giữ nút &raquo;</span></td>
+                                                    <td>Tăng tốc</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Hai ngón</span></td>
+                                                    <td>Xoay và phóng góc nhìn</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Chạm vào kiếm</span></td>
+                                                    <td>Nhảy</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Gamepad -->
+                                <div class="js-tabs-content-item tabs-content-item gamepad" data-tabs-name="gamepad">
+                                    <div class="js-tabs-content-inner list">
+
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">B</span>
+                                                        <span class="is-gamepad-button is-playstation is-icon circle"></span>
+                                                    </td>
+                                                    <td>Tăng tốc</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">Y</span>
+                                                        <span class="is-gamepad-button is-playstation is-icon triangle"></span>
+                                                    </td>
+                                                    <td>Nhảy</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">X</span>
+                                                        <span class="is-gamepad-button is-playstation is-icon square"></span>
+                                                    </td>
+                                                    <td>Phanh</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">A</span>
+                                                        <span class="is-gamepad-button is-playstation is-icon cross"></span>
+                                                    </td>
+                                                    <td>Mở / Thoát</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">LT</span>
+                                                        <span class="is-gamepad-button is-playstation key">L2</span>
+                                                    </td>
+                                                    <td>Lùi</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">RT</span>
+                                                        <span class="is-gamepad-button is-playstation key">R2</span>
+                                                    </td>
+                                                    <td>Tiến</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span class="is-gamepad-button is-xbox key">LB / RB</span>
+                                                        <span class="is-gamepad-button is-playstation key">L1 / R1</span>
+                                                    </td>
+                                                    <td>Nghiêng kiếm</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Cần trái</span></td>
+                                                    <td>Rẽ</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Cần phải</span></td>
+                                                    <td>Xoay góc nhìn</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Nhấn cần phải</span></td>
+                                                    <td>Phóng to, thu nhỏ</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Select</span></td>
+                                                    <td>Đặt lại</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="key">Start</span></td>
+                                                    <td>Tạm dừng</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievements -->
+                    <div class="guide-content achievements-content" id="guide-achievements" role="tabpanel" hidden>
+                        <div class="js-global-progress global-progress">
+                            <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
+                            <span class="js-time time"></span>
+                        </div>
+                        <div class="rewards-container">
+                            <div class="title">Kiếm quang</div>
+                            <div class="rewards">
+                                <button class="js-reward reward has-tooltip" data-name="jade" data-default aria-label="Thanh ngọc">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #27e0ae 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                                <button class="js-reward reward has-tooltip is-locked" data-name="azure" aria-label="Lam thiên">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #3fa9ff 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                                <button class="js-reward reward has-tooltip is-locked" data-name="gold" aria-label="Hoàng kim">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #ffc23d 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                                <button class="js-reward reward has-tooltip is-locked" data-name="crimson" aria-label="Xích diễm">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #ff4a4a 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                                <button class="js-reward reward has-tooltip is-locked" data-name="violet" aria-label="Tử lôi">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #b06bff 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                                <button class="js-reward reward has-tooltip is-locked" data-name="ink" aria-label="Mặc ảnh">
+                                    <div class="js-tooltip tooltip">Mở khi đạt <strong></strong></div>
+                                    <div class="picture" style="background: radial-gradient(circle at 35% 30%, #ffffff, #2a3338 55%)"></div>
+                                    <div class="lock">
+                                        <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="js-items items"></div>
+
+                        <div class="horizontal-group">
+
+                            <button class="js-button-reset button button-reset">
+                                Xóa thành tựu và tu vi
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Whispers -->
             <div class="js-modal modal scroll whispers" data-name="whispers">
                 <button class="js-close close" aria-label="Đóng">
@@ -679,7 +666,7 @@
                 </button>
                 <div class="scroll-inner">
                     <div class="title">Để lại truyền âm</div>
-                    <p class="text">Gửi lời nhắn cho những người ghé thăm sau. Lời nhắn sẽ thành một đốm lửa ngay chỗ bạn đang đứng, ai bay lại gần cũng đọc được.</p>
+                    <p class="text">Gửi lời nhắn cho những người ghé thăm sau. Lời nhắn sẽ thành một bong bóng chữ ngay chỗ bạn đang đứng, ai đi ngang cũng đọc được.</p>
                     <div class="scene">
                         <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false" alt="">
                         <div class="js-preview-message message title"><span class="js-text text" contenteditable="">Lời nhắn của bạn</span></div>

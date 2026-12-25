@@ -152,10 +152,6 @@ export class Modals
                 {
                     this.element.classList.add('is-visible')
 
-                    // Tabs resize
-                    if(item.tabs)
-                        item.tabs.resize()
-
                     // Focus, without opening the keyboard of phones
                     if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
                         item.mainFocus.focus()

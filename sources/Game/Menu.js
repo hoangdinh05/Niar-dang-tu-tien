@@ -1,7 +1,6 @@
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
-import { Tabs } from './Tabs.js'
 
 export class Menu
 {
@@ -115,12 +114,6 @@ export class Menu
             item.isOpen = false
             item.events = new Events()
 
-            // Tabs
-            const tabsElement = item.contentElement.querySelector('.js-tabs')
-
-            if(tabsElement)
-                item.tabs = new Tabs(tabsElement)
-
             item.navigationElement.addEventListener('click', (event) =>
             {
                 event.preventDefault()
@@ -221,10 +214,6 @@ export class Menu
         
         this.current = item
         
-        // // Tabs resize
-        // if(item.tabs)
-        //     item.tabs.resize()
-
         if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
         {
             requestAnimationFrame(() =>
@@ -270,8 +259,8 @@ export class Menu
         this.element.classList.remove('is-visible')
 
         this.state = Menu.CLOSING
-        this.events.trigger('close')
         this.current.isOpen = false
+        this.events.trigger('close')
         this.current.events.trigger('close')
     }
 

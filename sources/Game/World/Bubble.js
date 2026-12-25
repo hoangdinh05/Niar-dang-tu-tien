@@ -3,122 +3,123 @@ import { color, Fn, mix, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 
+/**
+ * Text in a frame, with a tail pointing at its position. Always faces the camera
+ */
 export class Bubble
 {
+    static height = 0.95 // Tail included, in the world
+
     constructor()
     {
         this.game = Game.getInstance()
 
         this.visible = false
         this.text = ''
-        this.position = new THREE.Vector3()
         this.pending = null
 
-        this.resolution = 64
-        this.height = this.resolution
-        this.width = this.resolution * 16
+        this.width = 1024
+        this.height = 96
+        this.tailHeight = 18
         this.textWidth = 0
-        this.textPaddingHorizontal = 10
-        this.textOffsetVertical = 2
-        this.font = `700 ${Math.round(this.height * 0.72)}px "Charm"`
-
-        this.group = new THREE.Group()
-        this.group.rotation.reorder('YXZ')
-        this.group.rotation.x = - Math.PI * 0.25
-        this.group.rotation.y = Math.PI * 0.25
-        this.group.visible = false
-        this.game.scene.add(this.group)
+        this.paddingHorizontal = 20
+        this.font = '700 50px "Charm"'
 
         this.setCanvas()
-        this.setMessage()
+        this.setMesh()
     }
 
     setCanvas()
     {
-        this.canvas = {}
-        this.canvas.element = document.createElement('canvas')
-        this.canvas.element.width = this.width
-        this.canvas.element.height = this.height
+        const element = document.createElement('canvas')
+        element.width = this.width
+        element.height = this.height
 
-        this.canvas.texture = new THREE.Texture(this.canvas.element)
-        this.canvas.texture.minFilter = THREE.NearestFilter
-        this.canvas.texture.magFilter = THREE.NearestFilter
-        this.canvas.texture.generateMipmaps = false
+        // Red is the text and the border, alpha is the shape
+        this.texture = new THREE.CanvasTexture(element)
+        this.texture.minFilter = THREE.LinearMipmapLinearFilter
+        this.texture.magFilter = THREE.LinearFilter
 
-        this.context = this.canvas.element.getContext('2d')
+        this.context = element.getContext('2d')
         this.context.font = this.font
-
-        // // Canvas debug
-        // this.canvas.element.style.position = 'fixed'
-        // this.canvas.element.style.zIndex = 999
-        // this.canvas.element.style.top = 0
-        // this.canvas.element.style.left = 0
-        // document.body.append(this.canvas.element)
     }
 
-    setMessage()
+    setMesh()
     {
+        // From the tip of the tail
         const geometry = new THREE.PlaneGeometry(1, 1)
-        const material = new THREE.MeshBasicNodeMaterial({ color: 0x222222, transparent: true, depthWrite: false, depthTest: false })
+        geometry.translate(0, 0.5, 0)
+
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
         this.textRatio = uniform(1)
 
         material.outputNode = Fn(() =>
         {
-            // UV
-            // const newUV = uv().sub(0.5).mul(1.2).add(0.5)
-            const newUV = uv().mul(vec2(this.textRatio, 1))
-
-            // Text
-            const textMask = texture(this.canvas.texture, newUV).r
-
-            // Base color
-            const baseColor = mix(color(0x222222), color(0xffffff), textMask)
-
-            // Fog
+            const drawing = texture(this.texture, uv().mul(vec2(this.textRatio, 1)))
+            const background = mix(color('#0f3a3c'), color('#40142f'), this.game.alignment.strength)
+            const baseColor = mix(background, color('#ffffff'), drawing.r)
             const foggedColor = this.game.fog.strength.mix(baseColor, this.game.fog.color)
 
-            return vec4(foggedColor.rgb, 1)
+            return vec4(foggedColor.rgb, drawing.a)
         })()
-        
-        this.message = new THREE.Mesh(geometry, material)
-        this.message.scale.set(0.01, 0.01, 0.01)
-        this.message.renderOrder = 4
-        this.group.add(this.message)
+
+        this.mesh = new THREE.Mesh(geometry, material)
+        this.mesh.scale.setScalar(0.01)
+        this.mesh.renderOrder = 4
+        this.mesh.visible = false
+        this.game.scene.add(this.mesh)
     }
 
-    tryShow(text = '', position = null)
+    // Width in the world
+    measure(text)
     {
-        // // Same and already visible
-        // if(
-        //     this.visible &&
-        //     text === this.text &&
-        //     (position !== null || position.equals(this.position))
-        // )
-        // {
-        //     return
-        // }
+        return this.getTextWidth(text) / this.height * Bubble.height
+    }
 
-        // Is hidden => update directly and show
-        if(!this.visible)
-        {
-            this.updateText(text)
-            this.updatePosition(position)
-            this.show()
-        }
+    getTextWidth(text)
+    {
+        this.context.font = this.font
+        return Math.min(Math.ceil(this.context.measureText(text).width) + this.paddingHorizontal * 2, this.width)
+    }
 
-        // Is visible => hide first and save as pending
-        else
+    // Already visible => hidden first, then shown with the new text
+    show(text, position)
+    {
+        if(this.visible)
         {
             this.pending = { text, position }
-            this.hide()
+            this.shrink()
+            return
         }
+
+        this.updateText(text)
+        this.mesh.position.copy(position)
+        this.visible = true
+        this.mesh.visible = true
+
+        gsap.to(
+            this.mesh.scale,
+            {
+                overwrite: true,
+                duration: 0.5,
+                ease: 'back.out(2)',
+                x: this.textWidth / this.height * Bubble.height, y: Bubble.height, z: 1
+            }
+        )
     }
 
     hide()
     {
-        // Message
+        this.pending = null
+
+        if(this.visible)
+            this.shrink()
+    }
+
+    shrink()
+    {
         gsap.to(
-            this.message.scale,
+            this.mesh.scale,
             {
                 overwrite: true,
                 duration: 0.3,
@@ -126,69 +127,61 @@ export class Bubble
                 onComplete: () =>
                 {
                     this.visible = false
-                    this.group.visible = false
-                    
-                    // Has pending => Update and show
+                    this.mesh.visible = false
+
                     if(this.pending)
                     {
-                        this.updateText(this.pending.text)
-                        this.updatePosition(this.pending.position)
+                        const { text, position } = this.pending
                         this.pending = null
-                        this.show()
+                        this.show(text, position)
                     }
                 }
             }
         )
     }
-    
-    show()
-    {
-        this.visible = true
-        this.group.visible = true
 
-        // Message
-        gsap.to(
-            this.message.scale,
-            {
-                overwrite: true,
-                duration: 0.5,
-                ease: 'back.out(3)',
-                x: 0.5 * this.textWidth / this.height, y: 0.5 * 1, z: 1
-            }
-        )
-    }
-
-    updateText(text = '')
+    updateText(text)
     {
         if(text === this.text)
             return
 
-        const textSize = this.context.measureText(text)
-        this.textWidth = Math.min(Math.ceil(textSize.width) + this.textPaddingHorizontal * 2 + 2, this.width)
+        this.text = text
+        this.textWidth = this.getTextWidth(text)
         this.textRatio.value = this.textWidth / this.width
 
-        this.context.font = this.font
+        const { context } = this
+        const border = 3
+        const left = border
+        const right = this.textWidth - border
+        const bottom = this.height - this.tailHeight
+        const middle = this.textWidth * 0.5
+        const radius = 16
 
-        this.context.fillStyle = '#000000'
-        this.context.fillRect(0, 0, this.width, this.height)
+        context.clearRect(0, 0, this.width, this.height)
 
-        this.context.font = this.font
-        this.context.fillStyle = '#ffffff'
-        this.context.textAlign = 'start'
-        this.context.textBaseline = 'middle'
-        this.context.fillText(text, this.textPaddingHorizontal + 1, this.height * 0.5 + this.textOffsetVertical)
+        context.beginPath()
+        context.moveTo(left + radius, border)
+        context.arcTo(right, border, right, bottom, radius)
+        context.arcTo(right, bottom, left, bottom, radius)
+        context.lineTo(middle + 13, bottom)
+        context.lineTo(middle, this.height - border)
+        context.lineTo(middle - 13, bottom)
+        context.arcTo(left, bottom, left, border, radius)
+        context.arcTo(left, border, right, border, radius)
+        context.closePath()
 
-        this.canvas.texture.needsUpdate = true
+        context.fillStyle = '#000000'
+        context.fill()
+        context.strokeStyle = '#ffffff'
+        context.lineWidth = border
+        context.stroke()
 
-        this.text = text
-    }
+        context.font = this.font
+        context.fillStyle = '#ffffff'
+        context.textAlign = 'center'
+        context.textBaseline = 'middle'
+        context.fillText(text, middle, (border + bottom) * 0.5 + 2, this.textWidth - this.paddingHorizontal)
 
-    updatePosition(position = null)
-    {
-        if(position === null || position.equals(this.position))
-            return
-
-        this.group.position.copy(position)
-        this.position.copy(position)
+        this.texture.needsUpdate = true
     }
 }

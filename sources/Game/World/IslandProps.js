@@ -2,7 +2,6 @@ import * as THREE from 'three/webgpu'
 import { color, Fn, hash, instancedArray, instanceIndex, mix, sin, texture, uv, vec3, vec4 } from 'three/tsl'
 import { alea } from 'seedrandom'
 import { Game } from '../Game.js'
-import { Inputs } from '../Inputs/Inputs.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { SpiritOrbs } from './SpiritOrbs.js'
 import careerData, { realms } from '../../data/career.js'
@@ -229,15 +228,7 @@ export class IslandProps
                 { shape: 'cuboid', parameters: [ 0.2, 1.4, 1.1 ], position: { x: 0, y: 1.4, z: 0 }, category: 'object' },
             ])
 
-            this.addInteractivePoint(this.getFrontPoint(building, 1.7, 1.2), 'Cách bay', () => { this.game.menu.open('controls') })
-
-            // Show the controls of the device in use
-            const menu = this.game.menu.items.get('controls')
-            menu.events.on('open', () =>
-            {
-                const names = { [Inputs.MODE_GAMEPAD]: 'gamepad', [Inputs.MODE_MOUSEKEYBOARD]: 'mouse-keyboard', [Inputs.MODE_TOUCH]: 'touch' }
-                menu.tabs.goTo(names[this.game.inputs.mode])
-            })
+            this.addInteractivePoint(this.getFrontPoint(building, 1.7, 1.2), 'Cách bay', () => { this.game.guide.open('controls') })
         }
     }
 
@@ -531,7 +522,7 @@ export class IslandProps
             { shape: 'cuboid', parameters: [ 1.2, 3, 3 ], position: { x: 0, y: 3, z: 0 }, category: 'object' }
         ])
         this.addFraming(building, { zone: 4.8, radius: 3.4, camera: [ 25, 15 ], target: [ 2, 2.9 ] })
-        this.addInteractivePoint(this.getFrontPoint(building, 3.4, 1.6), 'Xem thành tựu', () => { this.game.menu.open('achievements') })
+        this.addInteractivePoint(this.getFrontPoint(building, 3.4, 1.6), 'Xem thành tựu', () => { this.game.guide.open('achievements') })
     }
 
     // Lanterns along the paths, on both sides, not solid

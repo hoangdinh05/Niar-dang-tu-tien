@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { billboarding, cameraPosition, color, Fn, instanceIndex, log, min, mix, modelViewMatrix, mul, normalWorld, positionGeometry, positionViewDirection, positionWorld, smoothstep, storage, texture, time, uv, vec2, vec3, vec4 } from 'three/tsl'
-import { hash } from 'three/tsl'
+import { attribute, Fn, hash, instanceIndex, positionLocal, smoothstep, texture, uv, vec2, vec3, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Bubble } from './Bubble.js'
 import emojiRegex from 'emoji-regex'
@@ -18,7 +17,6 @@ export class Whispers
         this.setSounds()
         this.setFlames()
         this.setData()
-        this.setBubble()
         this.setModal()
         this.setTrigger()
         this.setInputs()
@@ -55,20 +53,22 @@ export class Whispers
     {
         // Reveal buffer
         this.revealArray = new Float32Array(this.count)
-        this.revealBuffer = new THREE.StorageInstancedBufferAttribute(this.revealArray, 1)
+        this.revealBuffer = new THREE.InstancedBufferAttribute(this.revealArray, 1)
+        this.revealBuffer.setUsage(THREE.DynamicDrawUsage)
         this.revealBufferNeedsUpdate = true
         
-        const revealAttribute = storage(this.revealBuffer, 'float', this.count).toAttribute()
+        const revealAttribute = attribute('reveal', 'float')
 
         // Geometry
         const beamGeometry = new THREE.PlaneGeometry(1.5, 1.5 * 2, 1, 16)
         beamGeometry.rotateY(Math.PI * 0.25)
+        beamGeometry.setAttribute('reveal', this.revealBuffer)
         
         // Material
         const beamMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, wireframe: false, depthWrite: false })
         beamMaterial.positionNode = Fn(() =>
         {
-            const newPosition = positionGeometry.toVar()
+            const newPosition = positionLocal.toVar() // The instance matrix is already applied
 
             const random = hash(instanceIndex)
             const noiseStrength = uv().y.remapClamp(0.25, 1, 0, 1).mul(0.6)
@@ -111,7 +111,8 @@ export class Whispers
                 matrix: new THREE.Matrix4(),
                 position: new THREE.Vector3(),
                 available: true,
-                needsUpdate: false
+                needsUpdate: false,
+                bubble: null // Created with its first message
             })
         }
 
@@ -162,9 +163,7 @@ export class Whispers
                             item.matrix.setPosition(item.position)
                             item.needsUpdate = true
 
-                            // If is closest => Reset closest (to have it update naturally)
-                            if(item === this.bubble.closest)
-                                this.bubble.closest = null
+                            this.showBubble(item)
 
                             gsap.to(
                                 dummy,
@@ -204,10 +203,11 @@ export class Whispers
 
                     item.id = input.id
                     item.available = false
-                    item.message = input.message,
+                    item.message = input.message
                     item.position.set(input.x, input.y, input.z)
                     item.matrix.setPosition(item.position)
                     item.needsUpdate = true
+                    this.showBubble(item)
                 }
             }
         }
@@ -220,6 +220,8 @@ export class Whispers
             {
                 item.available = true
                 item.id = null
+                item.bubble?.hide()
+                this.updateBubblesLayout()
 
                 const dummy = { value: 1 }
                 gsap.to(
@@ -264,12 +266,51 @@ export class Whispers
         }
     }
 
-    setBubble()
+    showBubble(item)
     {
-        this.bubble = {}
-        this.bubble.instance = new Bubble()
-        this.bubble.closest = null
-        this.bubble.minDistance = 3
+        if(!item.bubble)
+            item.bubble = new Bubble()
+
+        item.bubblePosition = item.position.clone()
+        item.bubble.show(item.message, item.bubblePosition)
+        this.updateBubblesLayout()
+    }
+
+    // Messages left at the same place are piled up instead of covering each other
+    updateBubblesLayout()
+    {
+        const { phi, theta } = this.game.view.spherical
+        const right = new THREE.Vector3(Math.cos(theta), 0, - Math.sin(theta))
+        const up = new THREE.Vector3(- Math.sin(theta) * Math.cos(phi), Math.sin(phi), - Math.cos(theta) * Math.cos(phi))
+        const step = 0.2
+        const placed = []
+
+        // From the bottom to the top of the screen
+        const items = this.data.items.filter(item => !item.available && item.bubblePosition)
+        items.sort((a, b) => a.position.dot(up) - b.position.dot(up))
+
+        for(const item of items)
+        {
+            const x = item.position.dot(right)
+            const halfWidth = item.bubble.measure(item.message) * 0.5
+            let elevation = 0
+            let y = item.position.dot(up)
+
+            while(placed.some(other => Math.abs(other.x - x) < other.halfWidth + halfWidth + 0.1 && Math.abs(other.y - y) < Bubble.height))
+            {
+                elevation += step
+                y += step * up.y
+            }
+
+            placed.push({ x, y, halfWidth })
+
+            // Same object as the one waiting to be shown
+            item.bubblePosition.copy(item.position)
+            item.bubblePosition.y += elevation + 0.6
+
+            if(!item.bubble.pending)
+                item.bubble.mesh.position.copy(item.bubblePosition)
+        }
     }
 
     setModal()
@@ -480,23 +521,27 @@ export class Whispers
             }
         }
 
-        for(const item of this.data.items)
+        // All of them, the indices have changed
+        if(instanceMatrixNeedsUpdate)
         {
-            if(item.needsUpdate)
+            for(const item of this.data.items)
             {
                 this.flames.setMatrixAt(item.index, item.matrix)
                 item.needsUpdate = false
             }
+
+            this.flames.instanceMatrix.needsUpdate = true
+            this.revealBufferNeedsUpdate = true
         }
 
-        if(instanceMatrixNeedsUpdate)
-            this.flames.instanceMatrix.needsUpdate = true
-
-        // Bubble
+        // Bubbles face the camera, and closest whisper
         let closestWhisper = null
         let closestDistance = Infinity
         for(const item of this.data.items)
         {
+            if(item.bubble?.visible)
+                item.bubble.mesh.quaternion.copy(this.game.view.camera.quaternion)
+
             if(!item.available)
             {
                 const distance = this.game.player.position.distanceTo(item.position)
@@ -507,23 +552,6 @@ export class Whispers
                     closestWhisper = item
                 }
             }
-        }
-
-        if(closestDistance < this.bubble.minDistance)
-        {
-            if(closestWhisper !== this.bubble.closest)
-            {
-                const position = closestWhisper.position.clone()
-                position.y += 1.25
-
-                this.bubble.instance.tryShow(closestWhisper.message, position)
-                this.bubble.closest = closestWhisper
-            }
-        }
-        else
-        {
-            this.bubble.closest = null
-            this.bubble.instance.hide()
         }
 
         if(this.revealBufferNeedsUpdate)

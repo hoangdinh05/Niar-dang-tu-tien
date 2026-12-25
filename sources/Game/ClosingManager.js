@@ -67,11 +67,11 @@ export class ClosingManager
                 this.game.modals.close()
         })
 
-        // On modal close => Go back to wandering
+        // On modal or menu close => Go back to wandering, unless one replaces the other
         const modalMenuCloseCallback = () =>
         {
             this.game.inputs.filters.clear()
-            this.game.inputs.filters.add('wandering')
+            this.game.inputs.filters.add(this.game.modals.current?.isOpen ? 'modal' : this.game.menu.current?.isOpen ? 'menu' : 'wandering')
         }
         this.game.modals.events.on('close', modalMenuCloseCallback)
         this.game.menu.events.on('close', modalMenuCloseCallback)
