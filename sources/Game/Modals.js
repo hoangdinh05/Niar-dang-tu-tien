@@ -1,5 +1,6 @@
 import { Events } from './Events.js'
 import { Game } from './Game.js'
+import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
 
 export class Modals
@@ -155,8 +156,8 @@ export class Modals
                     if(item.tabs)
                         item.tabs.resize()
 
-                    // Focus
-                    if(item.mainFocus)
+                    // Focus, without opening the keyboard of phones
+                    if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
                         item.mainFocus.focus()
                 })
             })

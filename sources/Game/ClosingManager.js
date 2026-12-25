@@ -19,12 +19,8 @@ export class ClosingManager
         {
             if(action.active)
             {
-                // Whispers flag select => Close
-                if(this.game.world.whispers?.menu.inputFlag.isOpen)
-                    this.game.world.whispers.menu.inputFlag.close()
-
                 // Photo or album open => Back to the previous step
-                else if((this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING) && this.game.scrolls.goBack())
+                if((this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING) && this.game.scrolls.goBack())
                     return
                 
                 // Modal open => Close

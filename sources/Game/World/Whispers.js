@@ -5,7 +5,6 @@ import { hash } from 'three/tsl'
 import gsap from 'gsap'
 import { Bubble } from './Bubble.js'
 import emojiRegex from 'emoji-regex'
-import { InputFlag } from '../InputFlag.js'
 
 export class Whispers
 {
@@ -20,7 +19,8 @@ export class Whispers
         this.setFlames()
         this.setData()
         this.setBubble()
-        this.setMenu()
+        this.setModal()
+        this.setTrigger()
         this.setInputs()
 
         this.game.ticker.events.on('tick', () =>
@@ -158,7 +158,6 @@ export class Whispers
                         {
                             // Show update
                             item.message = input.message
-                            item.countryCode = input.country_code
                             item.position.set(input.x, input.y, input.z)
                             item.matrix.setPosition(item.position)
                             item.needsUpdate = true
@@ -206,7 +205,6 @@ export class Whispers
                     item.id = input.id
                     item.available = false
                     item.message = input.message,
-                    item.countryCode = input.country_code,
                     item.position.set(input.x, input.y, input.z)
                     item.matrix.setPosition(item.position)
                     item.needsUpdate = true
@@ -274,18 +272,17 @@ export class Whispers
         this.bubble.minDistance = 3
     }
 
-    setMenu()
+    setModal()
     {
-        this.menu = {}
+        this.modal = {}
 
-        this.menu.instance = this.game.menu.items.get('whispers')
-        this.menu.container = this.menu.instance.contentElement
-        this.menu.inputGroup = this.menu.container.querySelector('.js-input-group')
-        this.menu.input = this.menu.inputGroup.querySelector('.js-input')
-        this.menu.error = this.menu.container.querySelector('.js-error')
-        this.menu.previewMessage = this.menu.instance.previewElement.querySelector('.js-preview-message')
-        this.menu.previewMessageText = this.menu.previewMessage.querySelector('.js-text')
-        this.menu.previewMessageFlag = this.menu.previewMessage.querySelector('.js-flag')
+        this.modal.instance = this.game.modals.items.get('whispers')
+        this.modal.container = this.modal.instance.element
+        this.modal.inputGroup = this.modal.container.querySelector('.js-input-group')
+        this.modal.input = this.modal.inputGroup.querySelector('.js-input')
+        this.modal.error = this.modal.container.querySelector('.js-error')
+        this.modal.previewMessage = this.modal.container.querySelector('.js-preview-message')
+        this.modal.previewMessageText = this.modal.previewMessage.querySelector('.js-text')
 
         const sanatize = (text = '', trim = false, limit = false, stripEmojis = false) =>
         {
@@ -312,26 +309,25 @@ export class Whispers
 
         const setError = (text = '') =>
         {
-            this.menu.error.textContent = text
-            this.menu.error.hidden = text === ''
+            this.modal.error.textContent = text
+            this.modal.error.hidden = text === ''
         }
 
         let sending = false
 
         const submit = async () =>
         {
-            const sanatized = sanatize(this.menu.input.value, true, true, true)
+            const sanatized = sanatize(this.modal.input.value, true, true, true)
 
             if(sending || !sanatized.length || !this.game.server.connected)
                 return
 
             sending = true
             setError()
-            this.menu.inputGroup.classList.remove('is-valide')
+            this.modal.inputGroup.classList.remove('is-valide')
 
             const status = await this.game.server.sendWhisper({
                 message: sanatized,
-                countryCode: this.menu.inputFlag.country ? this.menu.inputFlag.country.code : '',
                 x: this.game.player.position.x,
                 y: this.game.player.position.y,
                 z: this.game.player.position.z
@@ -346,9 +342,9 @@ export class Whispers
                 return
             }
 
-            // Close menu
-            if(this.menu.instance.isOpen)
-                this.game.menu.close()
+            // Close modal
+            if(this.modal.instance.isOpen)
+                this.game.modals.close()
 
             // Achievement
             this.game.achievements.setProgress('whisper', 1)
@@ -362,64 +358,63 @@ export class Whispers
 
         const updateGroup = () =>
         {
-            if(this.menu.input.value.length && this.game.server.connected && !sending)
-                this.menu.inputGroup.classList.add('is-valide')
+            if(this.modal.input.value.length && this.game.server.connected && !sending)
+                this.modal.inputGroup.classList.add('is-valide')
             else
-                this.menu.inputGroup.classList.remove('is-valide')
+                this.modal.inputGroup.classList.remove('is-valide')
         }
 
-        this.menu.input.addEventListener('input', () =>
+        this.modal.input.addEventListener('input', () =>
         {
             setError()
 
-            const sanatized = sanatize(this.menu.input.value, false, true, true)
-            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : 'Lời nhắn của bạn'
+            const sanatized = sanatize(this.modal.input.value, false, true, true)
+            this.modal.previewMessageText.textContent = sanatized.length ? sanatized : 'Lời nhắn của bạn'
 
-            if(this.menu.input.textContent !== sanatized)
-                this.menu.input.value = sanatized
+            if(this.modal.input.textContent !== sanatized)
+                this.modal.input.value = sanatized
 
             updateGroup()
         })
 
-        this.menu.previewMessageText.addEventListener('input', (event) =>
+        this.modal.previewMessageText.addEventListener('input', (event) =>
         {
-            const sanatized = sanatize(this.menu.previewMessageText.textContent, false, true, true)
+            const sanatized = sanatize(this.modal.previewMessageText.textContent, false, true, true)
 
-            if(this.menu.previewMessageText.textContent !== sanatized)
-                this.menu.previewMessageText.textContent = sanatized
+            if(this.modal.previewMessageText.textContent !== sanatized)
+                this.modal.previewMessageText.textContent = sanatized
 
-            this.menu.input.value = sanatized
+            this.modal.input.value = sanatized
 
             updateGroup()
         })
 
-        this.menu.previewMessageText.addEventListener('blur', () =>
+        this.modal.previewMessageText.addEventListener('blur', () =>
         {
-            const sanatized = sanatize(this.menu.input.value, true, true, true)
-            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : 'Lời nhắn của bạn'
+            const sanatized = sanatize(this.modal.input.value, true, true, true)
+            this.modal.previewMessageText.textContent = sanatized !== '' ? sanatized : 'Lời nhắn của bạn'
             updateGroup()
         })
 
-        this.menu.previewMessageText.addEventListener('keydown', (event) =>
+        this.modal.previewMessageText.addEventListener('keydown', (event) =>
         {
             if(event.key === 'Enter')
                 submit()
         })
 
-        this.menu.inputGroup.addEventListener('submit', (event) =>
+        this.modal.inputGroup.addEventListener('submit', (event) =>
         {
             event.preventDefault()
 
             submit()
         })
 
-        this.menu.instance.events.on('closed', () =>
+        this.modal.instance.events.on('closed', () =>
         {
-            this.menu.previewMessageText.textContent = 'Lời nhắn của bạn'
-            this.menu.input.value = ''
+            this.modal.previewMessageText.textContent = 'Lời nhắn của bạn'
+            this.modal.input.value = ''
             setError()
             updateGroup()
-            this.menu.inputFlag.close()
         })
             
         this.game.server.events.on('connected', () =>
@@ -431,31 +426,22 @@ export class Whispers
         {
             updateGroup()
         })
+    }
 
-        /**
-         * Flag
-         */
-        this.menu.inputFlag = new InputFlag(this.menu.inputGroup.querySelector('.js-input-flag'))
-        
-        this.menu.inputFlag.events.on('change', (country) =>
+    setTrigger()
+    {
+        // Hidden until now, there is no trigger without the server
+        const element = this.game.domElement.querySelector('.js-whispers-trigger')
+        element.classList.add('is-available')
+
+        element.addEventListener('click', () =>
         {
-            if(country)
-            {
-                this.menu.previewMessageFlag.classList.add('is-visible')
-                this.menu.previewMessageFlag.style.backgroundImage = `url(${country.imageUrl})`
-            }
-            else
-            {
-                
-                this.menu.previewMessageFlag.classList.remove('is-visible')
-            }
+            this.game.modals.open('whispers')
         })
-
-        if(this.menu.inputFlag.country)
+        element.addEventListener('keydown', (event) =>
         {
-            this.menu.previewMessageFlag.classList.add('is-visible')
-            this.menu.previewMessageFlag.style.backgroundImage = `url(${this.menu.inputFlag.country.imageUrl})`
-        }
+            event.preventDefault()
+        })
     }
 
     setInputs()
@@ -467,7 +453,7 @@ export class Whispers
         this.game.inputs.events.on('whisper', (action) =>
         {
             if(action.active)
-                this.game.menu.open('whispers')
+                this.game.modals.open('whispers')
         })
     }
 
@@ -530,17 +516,7 @@ export class Whispers
                 const position = closestWhisper.position.clone()
                 position.y += 1.25
 
-                let imageUrl = null
-
-                if(closestWhisper.countryCode)
-                {
-                    const country = this.menu.inputFlag.countries.get(closestWhisper.countryCode)
-
-                    if(country)
-                        imageUrl = country.imageUrl
-                }
-
-                this.bubble.instance.tryShow(closestWhisper.message, position, imageUrl)
+                this.bubble.instance.tryShow(closestWhisper.message, position)
                 this.bubble.closest = closestWhisper
             }
         }

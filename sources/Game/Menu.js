@@ -102,9 +102,8 @@ export class Menu
             item.navigationElement = navigationElement
             item.name = item.navigationElement.dataset.name
 
-            // Hidden for now, or whispers without the server
-            const isDisabled = typeof item.navigationElement.dataset.disabled !== 'undefined'
-            if(isDisabled || (item.name === 'whispers' && !this.game.server.enabled))
+            // Hidden for now
+            if(typeof item.navigationElement.dataset.disabled !== 'undefined')
             {
                 item.navigationElement.remove()
                 continue

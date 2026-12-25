@@ -94,7 +94,7 @@ export class Server
         try
         {
             const sentCount = this.sentCount
-            const list = await this.request(`whispers?select=id,created_at,message,country_code,x,y,z&order=created_at.desc&limit=${this.count}`)
+            const list = await this.request(`whispers?select=id,created_at,message,x,y,z&order=created_at.desc&limit=${this.count}`)
 
             // A message was sent in the meantime: this list is already outdated
             if(sentCount === this.sentCount)
@@ -129,7 +129,7 @@ export class Server
     }
 
     // Resolves to "ok", "invalid", "blocked", "too_fast", "busy" or "offline"
-    async sendWhisper({ message, countryCode, x, y, z })
+    async sendWhisper({ message, x, y, z })
     {
         try
         {
@@ -138,8 +138,7 @@ export class Server
                 p_message: message,
                 p_x: x,
                 p_y: y,
-                p_z: z,
-                p_country_code: countryCode || null
+                p_z: z
             })
 
             if(result.status === 'ok')

@@ -99,6 +99,14 @@
             </div>
         </button>
 
+        <!-- Whispers trigger -->
+        <button class="js-whispers-trigger whispers-trigger">
+            <span class="button-inner">
+                <span class="label">Để lại truyền âm</span>
+                <img class="icon" src="ui/whispers/whisper-fill.svg" alt="">
+            </span>
+        </button>
+
         <!-- Cultivation -->
         <div class="js-cultivation cultivation">
             <button class="js-panel panel" aria-expanded="false" aria-label="Tu vi">
@@ -184,15 +192,6 @@
                         </div>
                     </button>
 
-                    <!-- Whispers -->
-                    <button class="js-navigation-item item" data-name="whispers">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/whispers/whisper-fill.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
                     <!-- Behind the scene -->
                     <button class="js-navigation-item item" data-name="behindTheScene">
                         <div class="button-inner">
@@ -225,12 +224,6 @@
                         <!-- Achievements -->
                         <div class="js-preview preview achievements-preview">
                             <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Whispers -->
-                        <div class="js-preview preview whispers-preview">
-                            <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false">
-                            <div class="js-preview-message message title"> <span class="js-text text" contenteditable="">Lời nhắn của bạn</span><div class="js-flag flag"></div> </div>
                         </div>
 
                         <!-- Behind the scene -->
@@ -405,7 +398,7 @@
                                                         </tr>
                                                         <tr class="server-element">
                                                             <td><span class="key">T</span></td>
-                                                            <td>Để lại lời nhắn</td>
+                                                            <td>Để lại truyền âm</td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">X</span></td>
@@ -605,61 +598,6 @@
                             </div>
                         </div>
 
-                        <!-- Whispers -->
-                        <div class="js-content content whispers-content">
-                            <div class="content-inner">
-                                <div class="title">Để lại lời nhắn</div>
-                                <p class="text">Lời nhắn do khách ghé thăm để lại.</p>
-                                <p class="text text-small text-faded">
-                                    - Ai cũng xem được<br />
-                                    - Hiện 30 lời mới nhất<br />
-                                    - Mỗi người một lời, gửi lại thì lời cũ được thay<br />
-                                    - Chọn một lá cờ<br />
-                                    - Không dùng lời xúc phạm, link hay số điện thoại<br />
-                                    - Tối đa 30 ký tự
-                                </p>
-                                <p class="offline-element text text-danger">
-                                    <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> Máy chủ đang tắt
-                                </p>
-                                <p class="js-error text text-danger" role="alert" hidden></p>
-                                <form class="js-input-group input-group is-message" action="#">
-                                    <div class="js-input-flag input-flag">
-                                        <div class="js-flag-button flag-button">
-                                            <img class="js-flag flag" src="ui/flags/fr.webp" loading="lazy">
-                                            <svg class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="white"/>
-                                            </svg>
-                                        </div>
-
-                                        <div class="js-flag-select flag-select">
-                                            <div class="js-flag-close close-mini">
-                                                <img src="ui/close-mini.svg" loading="lazy">
-                                            </div>
-                                            <div class="js-flag-remove remove">
-                                                <img src="ui/remove.svg" loading="lazy">
-                                            </div>
-                                            <input type="text" class="js-flag-search search" placeholder="Tìm…">
-                                            <div class="js-no-result no-result">
-                                                Không có kết quả
-                                            </div>
-                                            <div class="choices">
-                                                <div class="js-scroller scroller">
-                                                    
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <input class="js-input js-main-focus input-text" type="text" placeholder="Lời nhắn của bạn" maxlength="30" name="message"/>
-                                    <button class="submit has-icon">
-                                        <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M10.984 26.0434C11.087 26.0016 11.1916 25.9584 11.2975 25.914C12.9298 25.2289 14.998 24.1857 16.3708 22.8128C16.8477 22.3359 17.1994 21.573 17.4799 20.7863C17.7749 19.9587 18.0444 18.9447 18.2905 17.831C18.7834 15.6008 19.2022 12.8805 19.541 10.26C19.5427 10.2476 19.5443 10.2352 19.5459 10.2228C19.8659 12.7209 20.2775 15.3149 20.7957 17.4944C21.063 18.6186 21.3637 19.6547 21.7037 20.5201C22.0343 21.3616 22.4398 22.1422 22.963 22.6655C24.5715 24.2739 26.4382 25.3527 27.8827 26.0268C27.9024 26.036 27.922 26.0452 27.9416 26.0542C27.8074 26.1139 27.6701 26.1761 27.5304 26.2406C26.0017 26.9468 24.0681 27.9906 22.8116 29.2618C21.4879 30.6008 20.4455 32.6674 19.7513 34.3012C19.698 34.4266 19.6465 34.5502 19.5967 34.6716C19.5466 34.5489 19.4948 34.424 19.4411 34.2972C18.7484 32.6615 17.7049 30.5918 16.3708 29.2577C15.0363 27.9233 12.966 26.8799 11.3298 26.1873C11.2129 26.1378 11.0975 26.0899 10.984 26.0434Z" stroke="#BFF3E2" stroke-width="2"/>
-                                            <path d="M30 17L30 9M26 13L34 13" stroke="#BFF3E2" stroke-width="2" stroke-linecap="round"/>
-                                        </svg>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
                         <!-- Behind the scene -->
                         <div class="js-content content behindTheScene-content">
                             <div class="content-inner">
@@ -731,6 +669,38 @@
                     <span class="icon is-xbox">A</span>
                 </button>
                 <div class="js-scroll scroll-inner"></div>
+            </div>
+
+            <!-- Whispers -->
+            <div class="js-modal modal scroll whispers" data-name="whispers">
+                <button class="js-close close" aria-label="Đóng">
+                    <img class="icon is-default" src="ui/close.svg" alt="">
+                    <span class="icon is-xbox">A</span>
+                </button>
+                <div class="scroll-inner">
+                    <div class="title">Để lại truyền âm</div>
+                    <p class="text">Gửi lời nhắn cho những người ghé thăm sau. Lời nhắn sẽ thành một đốm lửa ngay chỗ bạn đang đứng, ai bay lại gần cũng đọc được.</p>
+                    <div class="scene">
+                        <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false" alt="">
+                        <div class="js-preview-message message title"><span class="js-text text" contenteditable="">Lời nhắn của bạn</span></div>
+                    </div>
+                    <p class="offline-element text text-danger">
+                        <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> Máy chủ đang tắt
+                    </p>
+                    <p class="js-error text text-danger" role="alert" hidden></p>
+                    <form class="js-input-group input-group is-message" action="#">
+                        <input class="js-input js-main-focus input-text" type="text" placeholder="Lời nhắn của bạn" maxlength="30" name="message"/>
+                        <button class="submit has-icon">
+                            <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M10.984 26.0434C11.087 26.0016 11.1916 25.9584 11.2975 25.914C12.9298 25.2289 14.998 24.1857 16.3708 22.8128C16.8477 22.3359 17.1994 21.573 17.4799 20.7863C17.7749 19.9587 18.0444 18.9447 18.2905 17.831C18.7834 15.6008 19.2022 12.8805 19.541 10.26C19.5427 10.2476 19.5443 10.2352 19.5459 10.2228C19.8659 12.7209 20.2775 15.3149 20.7957 17.4944C21.063 18.6186 21.3637 19.6547 21.7037 20.5201C22.0343 21.3616 22.4398 22.1422 22.963 22.6655C24.5715 24.2739 26.4382 25.3527 27.8827 26.0268C27.9024 26.036 27.922 26.0452 27.9416 26.0542C27.8074 26.1139 27.6701 26.1761 27.5304 26.2406C26.0017 26.9468 24.0681 27.9906 22.8116 29.2618C21.4879 30.6008 20.4455 32.6674 19.7513 34.3012C19.698 34.4266 19.6465 34.5502 19.5967 34.6716C19.5466 34.5489 19.4948 34.424 19.4411 34.2972C18.7484 32.6615 17.7049 30.5918 16.3708 29.2577C15.0363 27.9233 12.966 26.8799 11.3298 26.1873C11.2129 26.1378 11.0975 26.0899 10.984 26.0434Z" stroke="#BFF3E2" stroke-width="2"/>
+                                <path d="M30 17L30 9M26 13L34 13" stroke="#BFF3E2" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </form>
+                    <p class="notes text text-small text-faded">
+                        Tối đa 30 ký tự, không dùng lời xúc phạm, link hay số điện thoại. Mỗi người một lời, gửi lại thì lời cũ được thay.
+                    </p>
+                </div>
             </div>
 
             <!-- Map -->

@@ -1,31 +1,159 @@
-.menu .whispers-preview
-    display flex
-    align-items center
-    justify-content center
-    padding-bottom 80px
+/**
+ * Trigger, next to the menu, or under the other buttons on narrow screens
+ */
+.whispers-trigger
+    display none
+    position absolute
+    top 20px
+    right 54px
+    height 44px
+    z-index 9
+    transition opacity 0.15s 0.15s
+    -webkit-user-select none
+    user-select none
 
-    .message
+    html.is-started &.is-available
+        display block
+
+    html.input-filter-menu &
+    html.input-filter-modal &
+    html.input-filter-cinematic &
+    html.input-filter-intro &
+        opacity 0
+        pointer-events none
+        transition-delay 0s
+
+    @media only screen and (max-width 520px)
+        top 170px
+        right 0
+
+    // Heartbeat, only the frame behind the button beats
+    &::before
+        content ''
+        position absolute
+        top 0
+        right 0
+        bottom 0
+        left 0
+        background var(--back-dark)
+        box-shadow 0 0 0 1px var(--accent-mid)
+        animation whispers-heartbeat 1.8s linear infinite
+
+        @media only screen and (max-width 520px)
+            transform-origin 100% 50%
+
+        @media (prefers-reduced-motion: reduce)
+            animation none
+
+    html.input-filter-menu &::before
+    html.input-filter-modal &::before
+        animation-play-state paused
+
+    @keyframes whispers-heartbeat
+        0%
+            transform scale(1, 1)
+        12%
+            transform scale(1.07, 1.3)
+        23%
+            transform scale(1.01, 1.05)
+        34%
+            transform scale(1.045, 1.2)
+        50%
+            transform scale(1, 1)
+        100%
+            transform scale(1, 1)
+
+    .button-inner
+        display flex
         position relative
+        align-items center
+        gap 7px
+        height 100%
+        padding 0 11px 0 13px
+        color #ffffff
+        background radial-gradient(ellipse at top right, var(--panel-light), var(--panel-dark))
+
+        &::after
+            content ''
+            position absolute
+            top 3px
+            right 3px
+            bottom 3px
+            left 3px
+            border 1px solid #ffffff
+            opacity 0.35
+            transition opacity 0.15s
+
+            @media only screen and (max-width 520px)
+                right 0
+                border-right none
+
+    html:not(.is-mode-touch) &:hover
+        .button-inner::after
+            opacity 0.8
+
+    .label
+        font-size 0.9rem
+        font-weight 700
+        white-space nowrap
+
+    .icon
+        width 22px
+        height 22px
+
+/**
+ * Modal
+ */
+.modal.scroll.whispers
+    width @css{ min(560px, calc(100vw - 40px)) }
+
+    @media only screen and (max-width 520px)
+        width calc(100vw - 16px)
+
+    .scene
+        display flex
+        position relative
+        justify-content center
+        height 170px
+        padding-top 16px
+        overflow hidden
+
+        @media only screen and (max-width 520px)
+            height 150px
+
+        // Phone turned: the field first
+        @media only screen and (max-height 460px)
+            display none
+
+        .background
+            position absolute
+            top 0
+            left 0
+            width 100%
+            height 100%
+            object-fit cover
+            object-position 50% 24%
+
+    .scene .message
+        position relative
+        align-self flex-start
+        margin 0
+        padding 0 10px 4px 10px
+        color #ffffff
         background var(--back-light)
-        padding 0 4px 4px 4px
 
         .text
-            font-size 2.5rem
+            margin 0
+            font-size @css{ min(1.5rem, 5.4vw) }
             white-space nowrap
-            color #ffffff
             border none
             outline none
 
-        .flag
-            position absolute
-            bottom calc(100% - 12px)
-            right -16px
-            width 54px
-            height 36px
-            background red
-            background-size cover
-            transform rotate(15deg)
-            display none
+    .text-danger
+        margin 0.75em 0 0
 
-            &.is-visible
-                display block
+    .input-group.is-message
+        margin-top 14px
+
+    .notes
+        margin 14px 0 0

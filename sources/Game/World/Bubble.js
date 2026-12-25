@@ -31,7 +31,6 @@ export class Bubble
 
         this.setCanvas()
         this.setMessage()
-        this.setImage()
     }
 
     setCanvas()
@@ -87,55 +86,7 @@ export class Bubble
         this.group.add(this.message)
     }
 
-    setImage()
-    {
-        // Geometry
-        const size = 0.25
-        const geometry = new THREE.PlaneGeometry(size * 3 / 2, size)
-
-        // Texture
-        this.imageTexture = new THREE.Texture()
-        this.imageTexture.colorSpace = THREE.SRGBColorSpace
-        this.imageTexture.magFilter = THREE.NearestFilter
-        this.imageTexture.minFilter = THREE.NearestFilter
-        this.imageTexture.generateMipmaps = false
-        
-        const image = new Image()
-        image.addEventListener('load', () =>
-        {
-            this.imageTexture.colorSpace = THREE.SRGBColorSpace
-            this.imageTexture.magFilter = THREE.NearestFilter
-            this.imageTexture.minFilter = THREE.NearestFilter
-            this.imageTexture.generateMipmaps = false
-            this.imageTexture.needsUpdate = true
-        })
-        this.imageTexture.image = image
-        
-        // Material
-        const material = new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, depthWrite: false, depthTest: false })
-
-        material.outputNode = Fn(() =>
-        {
-            // Base color
-            const baseColor = texture(this.imageTexture, uv())
-
-            // Fog
-            const foggedColor = this.game.fog.strength.mix(baseColor, this.game.fog.color)
-
-            return vec4(foggedColor.rgb, 1)
-        })()
-
-        // Mesh
-        this.image = new THREE.Mesh(geometry, material)
-        this.image.scale.set(0.01, 0.01, 0.01)
-        this.image.position.y = 0.25
-        this.image.position.z = 0.2
-        this.image.rotation.z = -0.15
-        this.image.renderOrder = 5
-        this.group.add(this.image)
-    }
-
-    tryShow(text = '', position = null, imageUrl = null)
+    tryShow(text = '', position = null)
     {
         // // Same and already visible
         // if(
@@ -152,14 +103,13 @@ export class Bubble
         {
             this.updateText(text)
             this.updatePosition(position)
-            this.updateImage(imageUrl)
             this.show()
         }
 
         // Is visible => hide first and save as pending
         else
         {
-            this.pending = { text, position, imageUrl }
+            this.pending = { text, position }
             this.hide()
         }
     }
@@ -183,21 +133,10 @@ export class Bubble
                     {
                         this.updateText(this.pending.text)
                         this.updatePosition(this.pending.position)
-                        this.updateImage(this.pending.imageUrl)
                         this.pending = null
                         this.show()
                     }
                 }
-            }
-        )
-
-        // Image
-        gsap.to(
-            this.image.scale,
-            {
-                overwrite: true,
-                duration: 0.3,
-                x: 0.01, y: 0.01, z: 0.01,
             }
         )
     }
@@ -215,19 +154,6 @@ export class Bubble
                 duration: 0.5,
                 ease: 'back.out(3)',
                 x: 0.5 * this.textWidth / this.height, y: 0.5 * 1, z: 1
-            }
-        )
-
-        // Image
-        this.image.position.x = 0.5 * 0.5 * this.textWidth / this.height
-        gsap.to(
-            this.image.scale,
-            {
-                overwrite: true,
-                duration: 0.5,
-                delay: 0.3,
-                ease: 'back.out(3)',
-                x: 1, y: 1, z: 1
             }
         )
     }
@@ -264,21 +190,5 @@ export class Bubble
 
         this.group.position.copy(position)
         this.position.copy(position)
-    }
-
-    updateImage(url = null)
-    {
-        // Has URL => Change image texture, show
-        if(url)
-        {
-            this.imageTexture.image.src = this.imageTexture.image.src = url
-            this.image.visible = true
-        }
-
-        // No URL => Hide
-        else
-        {
-            this.image.visible = false
-        }
     }
 }
