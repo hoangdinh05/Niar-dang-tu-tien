@@ -542,7 +542,7 @@ export class Achievements
             event.preventDefault()
             clickCount = 0
 
-            button.textContent = 'Xóa thành tựu'
+            button.textContent = 'Xóa thành tựu và tu vi'
         })
     }
 
@@ -579,6 +579,7 @@ export class Achievements
     reset()
     {
         this.game.player.distanceDriven.reset()
+        this.game.cultivation.reset()
 
         this.groups.forEach(group =>
         {

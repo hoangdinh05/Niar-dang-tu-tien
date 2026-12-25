@@ -1,5 +1,4 @@
 import * as THREE from 'three/webgpu'
-import { color, uniform } from 'three/tsl'
 import { Foliage } from './Foliage.js'
 import { Game } from '../Game.js'
 
@@ -9,8 +8,9 @@ export class Bushes
     {
         this.game = Game.getInstance()
 
-        this.colorANode = uniform(color('#1f8a72'))
-        this.colorBNode = uniform(color('#8fd9a0'))
+        const [ colorANode, colorBNode ] = this.game.seasons.colors.bushes
+        this.colorANode = colorANode
+        this.colorBNode = colorBNode
         this.foliage = new Foliage(this.game.resources.bushesReferences.scene.children, this.colorANode, this.colorBNode)
 
         // Debug

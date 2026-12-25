@@ -84,7 +84,7 @@ export class Terrain
 
     setNodes()
     {
-        this.grassColorUniform = uniform(color('#4fb287'))
+        this.grassColorUniform = this.game.seasons.colors.grass
         this.tracksDelta = uniform(vec2(0))
 
         const worldPositionToUvNode = Fn(([position]) =>

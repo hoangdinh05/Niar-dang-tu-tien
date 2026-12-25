@@ -86,6 +86,25 @@
             </div>
         </button>
 
+        <!-- Cultivation -->
+        <div class="js-cultivation cultivation">
+            <button class="js-panel panel" aria-expanded="false" aria-label="Tu vi">
+                <span class="line"><span class="js-realm realm"></span><span class="js-count count"></span></span>
+                <span class="bar"><span class="js-fill fill"></span></span>
+            </button>
+            <button class="js-breakthrough breakthrough" hidden>Đột phá</button>
+            <ul class="js-hints hints" hidden></ul>
+            <div class="js-gains gains" aria-live="polite"></div>
+        </div>
+
+        <!-- Tribulation -->
+        <div class="js-tribulation tribulation">
+            <div class="js-title title"></div>
+            <div class="js-shields shields" role="img"></div>
+            <div class="bar"><span class="js-fill fill"></span></div>
+        </div>
+        <div class="js-tribulation-result tribulation-result" role="status"><div class="title"></div><div class="text"></div></div>
+
         <!-- Menu -->
         <div class="js-menu menu">
 
@@ -226,6 +245,17 @@
                                         </tr>
                                         <tr>
                                             <td>
+                                                Mùa
+                                            </td>
+                                            <td>
+                                                <button class="js-season button is-small has-tooltip">
+                                                    <div class="tooltip">Bấm để đổi mùa hoặc xem cảnh Tết, Trung thu</div>
+                                                    <span></span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
                                                 Đồ họa
                                             </td>
                                             <td>
@@ -349,6 +379,10 @@
                                                         <tr class="server-element">
                                                             <td><span class="key">T</span></td>
                                                             <td>Để lại lời nhắn</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">X</span></td>
+                                                            <td>Đột phá khi đủ linh khí</td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">R</span></td>
@@ -533,7 +567,7 @@
                                 <div class="horizontal-group">
                                 
                                     <button class="js-button-reset button button-reset">
-                                        Xóa thành tựu
+                                        Xóa thành tựu và tu vi
                                     </button>
                                     
                                 </div>
@@ -547,15 +581,16 @@
                                 <p class="text">Lời nhắn do khách ghé thăm để lại.</p>
                                 <p class="text text-small text-faded">
                                     - Ai cũng xem được<br />
-                                    - Lời mới thay lời cũ (tối đa 30)<br />
-                                    - Mỗi người một lời<br />
+                                    - Hiện 30 lời mới nhất<br />
+                                    - Mỗi người một lời, gửi lại thì lời cũ được thay<br />
                                     - Chọn một lá cờ<br />
-                                    - Không dùng lời xúc phạm!<br />
+                                    - Không dùng lời xúc phạm, link hay số điện thoại<br />
                                     - Tối đa 30 ký tự
                                 </p>
                                 <p class="offline-element text text-danger">
                                     <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> Máy chủ đang tắt
                                 </p>
+                                <p class="js-error text text-danger" role="alert" hidden></p>
                                 <form class="js-input-group input-group is-message" action="#">
                                     <div class="js-input-flag input-flag">
                                         <div class="js-flag-button flag-button">

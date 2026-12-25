@@ -229,7 +229,7 @@ export class Ambience
     // Going up all night
     setSkyLanterns()
     {
-        const count = 60
+        const count = 220 // Only a part is visible outside of Trung thu
         const height = 13
         const { paper } = createLantern(1.3)
         const time = this.game.ticker.elapsedScaledUniform
@@ -270,6 +270,7 @@ export class Ambience
     {
         this.time += this.game.ticker.deltaScaled
         this.skyLanterns.visible = this.builder.night.value > 0.01
+        this.skyLanterns.count = this.game.seasons.name === 'midAutumn' ? 220 : 60
 
         for(const islet of this.islets)
             islet.model.position.y = islet.y + Math.sin(this.time * 0.7 + islet.offset) * 0.35

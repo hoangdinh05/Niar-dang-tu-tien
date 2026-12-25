@@ -140,7 +140,7 @@ export class Foliage
         const colorNode = Fn(() =>
         {
             const mixStrength = normalWorld.dot(this.game.lighting.directionUniform).smoothstep(0, 1)
-            return mix(this.colorANode, this.colorBNode, mixStrength)
+            return this.game.seasons.addSnow(mix(this.colorANode, this.colorBNode, mixStrength), 0.35, 0.85)
         })()
         this.material.instance = new MeshDefaultMaterial({
             // shadowSide: THREE.FrontSide,

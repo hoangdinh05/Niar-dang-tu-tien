@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { color, float, Fn, hash, instancedArray, instanceIndex, materialNormal, max, mix, mod, modelViewMatrix, normalWorld, positionGeometry, remapClamp, rotateUV, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl'
-import { remap } from '../utilities/maths.js'
 import gsap from 'gsap'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -11,12 +10,7 @@ export class Leaves
     {
         this.game = Game.getInstance()
 
-        // if(this.game.yearCycles.properties.leaves.value < 0.25)
-        //     return
-
-        const power = Math.round(remap((this.game.yearCycles.properties.leaves.value), 0.25, 1, 7, 11))
-        this.count = Math.pow(2, power)
-        // this.count = Math.pow(2, 12)
+        this.count = 2048 // Only a part is visible, depending on the season
 
         // Debug
         if(this.game.debug.active)
@@ -94,8 +88,7 @@ export class Leaves
         const weightBuffer = instancedArray(weightArray, 'float')
 
         // Color buffer
-        const colorA = uniform(color(0x95513a))// 0x999257
-        const colorB = uniform(color(0xf56a3a))// 0xcc8214
+        const [ colorA, colorB ] = this.game.seasons.colors.leaves
         const colorNode = Fn(() =>
         {
             const mixStrength = hash(instanceIndex.add(99))
@@ -276,7 +269,8 @@ export class Leaves
     setMesh()
     {
         this.mesh = new THREE.Mesh(this.geometry, this.material)
-        this.mesh.count = this.count
+        this.mesh.count = this.game.seasons.current.leaves
+        this.game.seasons.events.on('change', () => { this.mesh.count = this.game.seasons.current.leaves })
         this.mesh.frustumCulled = false
         this.mesh.castShadow = true
         this.mesh.receiveShadow = true

@@ -1,11 +1,10 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { Foliage } from './Foliage.js'
-import { color, uniform } from 'three/tsl'
 
 export class Trees
 {
-    constructor(name, visual, references, colorA, colorB)
+    constructor(name, visual, references, colorANode, colorBNode)
     {
         this.game = Game.getInstance()
 
@@ -20,8 +19,8 @@ export class Trees
 
         this.visual = visual
         this.references = references
-        this.colorA = colorA
-        this.colorB = colorB
+        this.colorANode = colorANode
+        this.colorBNode = colorBNode
 
         this.setModelParts()
         this.setBodies()
@@ -81,8 +80,8 @@ export class Trees
             }
         }
 
-        const leavesColorANode = uniform(color(this.colorA))
-        const leavesColorBNode = uniform(color(this.colorB))
+        const leavesColorANode = this.colorANode
+        const leavesColorBNode = this.colorBNode
         this.leaves = new Foliage(references, leavesColorANode, leavesColorBNode, true)
 
         // Debug

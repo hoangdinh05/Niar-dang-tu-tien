@@ -8,6 +8,7 @@ export class Options
         this.element = this.game.menu.items.get('options').contentElement
 
         this.setSound()
+        this.setSeason()
         this.setQuality()
         this.setRespawn()
         this.setReset()
@@ -20,6 +21,19 @@ export class Options
         const element = this.element.querySelector('.js-audio-toggle')
 
         element.addEventListener('click', this.game.audio.mute.toggle)
+    }
+
+    setSeason()
+    {
+        const element = this.element.querySelector('.js-season')
+        const text = element.querySelector('span')
+        const { seasons } = this.game
+
+        const update = () => { text.textContent = seasons.label }
+        update()
+
+        element.addEventListener('click', () => { seasons.next() })
+        seasons.events.on('change', update)
     }
 
     setQuality()
@@ -92,7 +106,7 @@ export class Options
                 
                 text.textContent = 'Đang bật'
 
-                tooltip.innerHTML = /* html */`Dùng được các tính năng <strong>nhiều người</strong>`
+                tooltip.innerHTML = /* html */`Gửi và đọc được lời nhắn <strong>Truyền âm</strong>`
             }
             else
             {

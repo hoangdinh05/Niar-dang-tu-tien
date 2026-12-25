@@ -56,7 +56,7 @@ export class Snow
         const rainRatio = remapClamp(this.game.weather.rain.value, 0.05, 0.3, 0, 1) * remapClamp(this.game.weather.temperature.value, 0, -5, 0, 1)
         const meltRatio = remapClamp(this.game.weather.temperature.value, 0, 10, 0, -1)
 
-        this.elevation.value = remapClamp(rainRatio + meltRatio, -1, 1, -1, 0.5)
+        this.elevation.value = Math.max(remapClamp(rainRatio + meltRatio, -1, 1, -1, 0.5), this.game.seasons.current.snow)
         
         this.elevationNode = Fn(([position]) =>
         {
@@ -102,7 +102,7 @@ export class Snow
                 const elevationStrength = this.game.weather.snow.value * Math.max(this.game.dayCycles.progressDelta, 0) * 10
 
                 let newElevation = this.elevation.value + elevationStrength
-                newElevation = clamp(newElevation, -1, 0.5)
+                newElevation = clamp(newElevation, Math.min(this.elevation.value, this.game.seasons.current.snow), 0.5)
                 
                 return newElevation
             }

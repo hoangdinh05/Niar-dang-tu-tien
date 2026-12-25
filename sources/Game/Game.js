@@ -34,6 +34,9 @@ import { Tornado } from './Tornado.js'
 import { InteractivePoints } from './InteractivePoints.js'
 import { Respawns } from './Respawns.js'
 import { Scrolls } from './Scrolls.js'
+import { Seasons } from './Seasons.js'
+import { Cultivation } from './Cultivation.js'
+import { Tribulation } from './Tribulation.js'
 import { Audio } from './Audio.js'
 import { ClosingManager } from './ClosingManager.js'
 import { RayCursor } from './RayCursor.js'
@@ -85,6 +88,7 @@ export class Game
         this.time = new Time()
         this.dayCycles = new DayCycles()
         this.yearCycles = new YearCycles()
+        this.seasons = new Seasons()
         this.inputs = new Inputs([], [ 'intro' ])
         this.audio = new Audio()
         this.notifications = new Notifications()
@@ -175,6 +179,8 @@ export class Game
         this.map = new Map()
         this.title = new Title()
         this.scrolls = new Scrolls()
+        this.cultivation = new Cultivation()
+        this.tribulation = new Tribulation()
         // this.monitoring = new Monitoring()
         this.world.step(1)
         this.overlay = new Overlay()

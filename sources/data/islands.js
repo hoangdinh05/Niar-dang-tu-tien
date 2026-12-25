@@ -26,7 +26,7 @@ export default [
             { from: [ 38, 44.5 ], to: [ 53, 38 ], width: 2.4 },
         ],
         trees: [
-            { type: 'cherry', position: [ 27.6, 40 ] },
+            { type: 'cherry', position: [ 25.3, 42 ] },
             { type: 'cherry', position: [ 39, 29.5 ] },
             { type: 'oak', position: [ 61, 36.5 ] },
         ],

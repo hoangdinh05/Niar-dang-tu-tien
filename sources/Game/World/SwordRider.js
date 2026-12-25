@@ -13,6 +13,7 @@ const lights = {
     gold:    { edge: '#ffb61f', trail: [ '#ffffff', '#ffd25a', '#7a4300' ] },
     crimson: { edge: '#ff3d3d', trail: [ '#ffffff', '#ff6a5a', '#6e0a18' ] },
     violet:  { edge: '#a24dff', trail: [ '#ffffff', '#c08aff', '#38107a' ] },
+    divine:  { edge: '#ffe9a8', trail: [ '#ffffff', '#fff0b8', '#b06a1e' ] },
     ink:     { edge: '#1c2529', trail: [ '#9fb2b6', '#33424a', '#05090b' ] },
 }
 
@@ -38,6 +39,7 @@ export class SwordRider
         this.setSword()
         this.setRider()
         this.setTrails()
+        this.setAura()
         this.setLight()
         this.setScreenPosition()
 
@@ -45,7 +47,7 @@ export class SwordRider
         {
             if(child.isMesh)
             {
-                child.castShadow = true
+                child.castShadow = child.material !== this.materials.glow
                 child.receiveShadow = true
             }
         })
@@ -256,18 +258,81 @@ export class SwordRider
         this.wake = this.game.tracks.add(new Track(1.9, 'g'))
     }
 
+    // The one chosen in the achievements, otherwise the one of the realm
+    getLight()
+    {
+        const { rewards } = this.game.achievements
+        const name = rewards.current === rewards.default ? this.game.cultivation.stage.light : rewards.current.name
+
+        return lights[name] ?? lights.jade
+    }
+
     setLight()
     {
-        const update = (reward) =>
+        const update = () =>
         {
-            const light = lights[reward.name] ?? lights.jade
+            const light = this.getLight()
 
             this.lightColor.value.set(light.edge)
             this.trails.instance.setColors(light.trail)
         }
 
-        update(this.game.achievements.rewards.current)
+        update()
         this.game.achievements.events.on('rewardActiveChange', update)
+        this.game.cultivation.events.on('change', () =>
+        {
+            update()
+            this.updateAura()
+        })
+    }
+
+    // Grows with the realm: halo, golden core, then swords turning around the rider
+    setAura()
+    {
+        this.aura = new THREE.Group()
+        this.aura.position.y = 0.05
+        this.floating.add(this.aura)
+
+        // Halo under the feet
+        this.aura.halo = new THREE.Group()
+        this.addMesh(this.aura.halo, new THREE.TorusGeometry(1.25, 0.03, 4, 48).rotateX(Math.PI * 0.5), this.materials.glow)
+        this.addMesh(this.aura.halo, new THREE.TorusGeometry(1.05, 0.015, 4, 48).rotateX(Math.PI * 0.5), this.materials.glow)
+        for(let i = 0; i < 8; i++)
+        {
+            const angle = i / 8 * Math.PI * 2
+            this.addMesh(this.aura.halo, new THREE.OctahedronGeometry(0.07), this.materials.glow, [ Math.cos(angle) * 1.15, 0, Math.sin(angle) * 1.15 ])
+        }
+        this.aura.add(this.aura.halo)
+
+        // Golden core
+        this.aura.core = new THREE.Group()
+        this.addMesh(this.aura.core, new THREE.IcosahedronGeometry(0.15, 1), this.materials.gold)
+        this.addMesh(this.aura.core, new THREE.TorusGeometry(0.25, 0.018, 4, 24).rotateX(1), this.materials.glow)
+        this.aura.add(this.aura.core)
+
+        // Swords
+        const blade = new THREE.ConeGeometry(0.075, 0.75, 4).scale(1, 1, 0.35)
+        this.aura.swords = []
+        for(let i = 0; i < 8; i++)
+        {
+            const sword = new THREE.Group()
+            this.addMesh(sword, blade, this.materials.glow, [ 0, 0.3, 0 ])
+            this.addMesh(sword, new THREE.BoxGeometry(0.26, 0.05, 0.07), this.materials.gold, [ 0, - 0.08, 0 ])
+            this.addMesh(sword, new THREE.BoxGeometry(0.05, 0.2, 0.05), this.materials.jadeDark, [ 0, - 0.2, 0 ])
+            this.aura.swords.push(sword)
+            this.aura.add(sword)
+        }
+
+        this.updateAura()
+    }
+
+    updateAura()
+    {
+        const { realm } = this.game.cultivation
+        this.aura.swordsCount = [ 0, 0, 0, 3, 8 ][realm] ?? 0
+        this.aura.halo.visible = realm >= 1
+        this.aura.core.visible = realm >= 2
+        this.aura.swords.forEach((sword, index) => { sword.visible = index < this.aura.swordsCount })
     }
 
     setScreenPosition()
@@ -320,6 +385,19 @@ export class SwordRider
                 segment.rotation.z = base * (1 - flying * 0.85) + wave * chain.amplitude * (0.35 + flying * 0.65)
                 segment.rotation.y = Math.cos(this.time * frequency * 0.6 - i * 0.7 + chain.offset) * chain.amplitude * 0.5 + this.lean * 0.2
             }
+        }
+
+        // Aura
+        this.aura.halo.rotation.y = this.time * 0.5
+        this.aura.core.position.set(Math.cos(this.time * 1.7) * 0.85, 1.3 + Math.sin(this.time * 2.3) * 0.2, Math.sin(this.time * 1.7) * 0.85)
+        this.aura.core.rotation.y = this.time * 2
+
+        for(let i = 0; i < this.aura.swordsCount; i++)
+        {
+            const angle = this.time * 0.8 + i / this.aura.swordsCount * Math.PI * 2
+            const sword = this.aura.swords[i]
+            sword.position.set(Math.cos(angle) * 1.45, 1.05 + Math.sin(this.time * 1.8 + i * 1.3) * 0.12, Math.sin(angle) * 1.45)
+            sword.rotation.set(0, - angle, - 0.25)
         }
 
         // Trails

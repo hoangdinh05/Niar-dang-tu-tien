@@ -35,17 +35,18 @@ export class Builder
     setMaterials()
     {
         const create = value => new MeshDefaultMaterial({ colorNode: color(value), hasWater: false })
+        const createSnowy = (value, low = 0.45, high = 0.8) => new MeshDefaultMaterial({ colorNode: this.game.seasons.addSnow(color(value), low, high), hasWater: false })
 
         this.materials = {
             stone: create('#cfd8cf'),
             stoneDark: create('#9db3aa'),
-            rock: create('#7fa39b'),
-            moss: create('#3f9f7c'),
+            rock: createSnowy('#7fa39b'),
+            moss: createSnowy('#3f9f7c'),
             wood: create('#c9452f'),
             woodDark: create('#7c3b2c'),
             wall: create('#f0e6cf'),
-            roof: create('#1f8a78'),
-            roofDark: create('#12605a'),
+            roof: createSnowy('#1f8a78'),
+            roofDark: createSnowy('#12605a'),
             gold: create('#e8b64c'),
             bronze: create('#4f8f7c'),
             jade: create('#5cc9a7'),

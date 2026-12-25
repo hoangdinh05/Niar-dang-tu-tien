@@ -21,6 +21,22 @@ npm run dev
 npm run build
 ```
 
+## Messages of the visitors (Truyền âm)
+
+Kept in [Supabase](https://supabase.com). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (both public). Without them, the messages are hidden.
+
+- The table, its access rules and the checks are in `supabase/migrations/`
+- To hide a message, untick `visible` in the `whispers` table
+- To refuse a word, add it in lowercase to `blocked_words`, in the `private` schema
+
+## Cultivation (tu vi)
+
+Realms, qi given by each thing and difficulty of the trials are in `sources/data/cultivation.js`. New albums and experiments give qi by themselves. The progress stays in the browser of the visitor (`cultivation` in the local storage).
+
+## Seasons
+
+Colors, leaves, snow and dates are in `sources/data/seasons.js`. The season follows the date in Vietnam, Tết and Trung thu follow the lunar calendar. Any season can be previewed from the options of the menu.
+
 ## Game loop
 
 #### 0

@@ -4,6 +4,7 @@ import { alea } from 'seedrandom'
 import { Game } from '../Game.js'
 import { Inputs } from '../Inputs/Inputs.js'
 import { InteractivePoints } from '../InteractivePoints.js'
+import { SpiritOrbs } from './SpiritOrbs.js'
 import careerData, { realms } from '../../data/career.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { createGourd, createLantern, createPlate, createSteleShape, createTurtle, merge } from '../Geometries/ArchitectureGeometries.js'
@@ -670,16 +671,7 @@ export class IslandProps
             }
         }
 
-        this.routes = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.17), this.materials.glow, positions.length)
-        this.routes.frustumCulled = false
-
-        const matrix = new THREE.Matrix4()
-        positions.forEach((position, index) =>
-        {
-            this.routes.setMatrixAt(index, matrix.makeTranslation(position.x, 0.35, position.y))
-        })
-
-        this.game.scene.add(this.routes)
+        this.spiritOrbs = new SpiritOrbs(positions, this.materials.glow)
     }
 
     setVisits()

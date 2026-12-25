@@ -1,0 +1,255 @@
+.cultivation
+    position absolute
+    top 20px
+    left 0
+    z-index 8
+    color #ffffff
+    transition transform 0.25s, opacity 0.25s
+    -webkit-user-select none
+    user-select none
+
+    html.input-filter-menu &
+    html.input-filter-modal &
+    html.input-filter-cinematic &
+    html.input-filter-intro &
+        transform translateX(-110%)
+        opacity 0
+        pointer-events none
+
+    .panel
+        display block
+        width 200px
+        padding 6px 14px 10px 16px
+        text-align left
+        background radial-gradient(ellipse at top left, #1c8f79, #0b3d42)
+
+        &:focus-visible
+            outline 2px solid #bff3e2
+
+        @media only screen and (max-width 520px)
+            width 142px
+            padding 5px 10px 8px 10px
+
+    .line
+        display flex
+        justify-content space-between
+        align-items baseline
+        margin-bottom 5px
+
+    .realm
+        font-family "Charm", cursive
+        font-weight 700
+        font-size 22px
+        line-height 1.2em
+        white-space nowrap
+
+        @media only screen and (max-width 520px)
+            font-size 18px
+
+    .count
+        font-size 13px
+        font-weight 700
+        font-variant-numeric tabular-nums
+        opacity 0.85
+
+    .bar
+        display block
+        height 5px
+        background #06282b
+        overflow hidden
+
+        .fill
+            display block
+            height 100%
+            background #7dffd9
+            transform-origin 0 0
+            transition transform 0.5s
+
+    &.is-ready .bar .fill
+        background #ffe08a
+
+    .breakthrough
+        display block
+        width 200px
+        padding 7px 0 9px 0
+        font-family "Charm", cursive
+        font-weight 700
+        font-size 22px
+        line-height 1.2em
+        color #4a2a00
+        background linear-gradient(#ffe9a8, #f2b83d)
+        animation cultivation-ready 1.6s infinite
+
+        &[hidden]
+            display none
+
+        &:focus-visible
+            outline 2px solid #ffffff
+
+        @media only screen and (max-width 520px)
+            width 142px
+
+        html.is-tribulation &
+            display none
+
+    .hints
+        width 270px
+        margin 0
+        padding 10px 14px 12px 16px
+        list-style none
+        font-size 14px
+        background #0a2226e6
+
+        &[hidden]
+            display none
+
+        li
+            display flex
+            justify-content space-between
+            gap 12px
+            padding 2px 0
+
+        strong
+            color #7dffd9
+
+    .gains
+        padding 6px 0 0 16px
+        pointer-events none
+
+    .gain
+        font-size 14px
+        white-space nowrap
+        text-shadow 0 1px 3px #0a2226, 0 0 8px #0a2226
+        animation cultivation-gain 2.6s both
+
+        strong
+            color #a9ffe6
+
+@keyframes cultivation-gain
+    0%
+        opacity 0
+        transform translateY(8px)
+    12%, 75%
+        opacity 1
+        transform none
+    100%
+        opacity 0
+
+@keyframes cultivation-ready
+    50%
+        filter brightness(1.18)
+
+.tribulation
+    display none
+    position absolute
+    top 20px
+    left 50%
+    width @css{ min(300px, calc(100% - 200px)) }
+    margin-left @css{ calc(min(300px, 100% - 200px) / -2) }
+    padding 6px 14px 12px 14px
+    text-align center
+    color #ffffff
+    background radial-gradient(ellipse at top, #4a3a86, #1a1745)
+    z-index 7
+    pointer-events none
+
+    @media only screen and (max-width 520px)
+        top 96px
+        width 200px
+        margin-left -100px
+
+    &.is-visible
+        display block
+
+    &.is-hit
+        animation tribulation-hit 0.4s
+
+    .title
+        margin 0 0 4px 0
+        font-size 24px
+        line-height 1.3em
+        white-space nowrap
+
+        @media only screen and (max-width 520px)
+            font-size 20px
+
+    .shields
+        display flex
+        justify-content center
+        gap 8px
+        margin-bottom 9px
+
+    .shield
+        width 14px
+        height 14px
+        background #cdb4ff
+        box-shadow 0 0 8px #b98cff
+        transform rotate(45deg)
+
+        &.is-broken
+            background #35306b
+            box-shadow none
+
+    .bar
+        height 5px
+        background #100e30
+
+        .fill
+            display block
+            height 100%
+            background #cdb4ff
+            transform-origin 0 0
+
+@keyframes tribulation-hit
+    20%, 60%
+        transform translateX(-7px)
+    40%, 80%
+        transform translateX(7px)
+
+.tribulation-result
+    position absolute
+    top 24%
+    left 0
+    width 100%
+    padding 0 20px
+    text-align center
+    color #ffffff
+    opacity 0
+    z-index 7
+    pointer-events none
+    text-shadow 0 2px 6px #0a2226, 0 0 22px #0a2226
+
+    html.input-filter-menu &
+    html.input-filter-modal &
+        display none
+
+    &.is-visible
+        animation tribulation-result 3.8s both
+
+    .title
+        margin 0
+        font-size 64px
+        line-height 1.35em
+
+        @media only screen and (max-width 520px)
+            font-size 44px
+
+    .text
+        margin 0
+        font-weight 700
+        font-size 20px
+
+@keyframes tribulation-result
+    0%
+        opacity 0
+        transform scale(1.25)
+    12%, 78%
+        opacity 1
+        transform none
+    100%
+        opacity 0
+
+@media (prefers-reduced-motion: reduce)
+    .cultivation .breakthrough
+    .tribulation.is-hit
+        animation none

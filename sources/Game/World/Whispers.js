@@ -13,7 +13,8 @@ export class Whispers
     {
         this.game = Game.getInstance()
 
-        this.count = parseInt(import.meta.env.VITE_WHISPERS_COUNT)
+        this.count = this.game.server.count
+        this.maxLength = 30
 
         this.setSounds()
         this.setFlames()
@@ -157,7 +158,7 @@ export class Whispers
                         {
                             // Show update
                             item.message = input.message
-                            item.countryCode = input.countrycode
+                            item.countryCode = input.country_code
                             item.position.set(input.x, input.y, input.z)
                             item.matrix.setPosition(item.position)
                             item.needsUpdate = true
@@ -205,7 +206,7 @@ export class Whispers
                     item.id = input.id
                     item.available = false
                     item.message = input.message,
-                    item.countryCode = input.countrycode,
+                    item.countryCode = input.country_code,
                     item.position.set(input.x, input.y, input.z)
                     item.matrix.setPosition(item.position)
                     item.needsUpdate = true
@@ -220,6 +221,7 @@ export class Whispers
             if(item)
             {
                 item.available = true
+                item.id = null
 
                 const dummy = { value: 1 }
                 gsap.to(
@@ -280,6 +282,7 @@ export class Whispers
         this.menu.container = this.menu.instance.contentElement
         this.menu.inputGroup = this.menu.container.querySelector('.js-input-group')
         this.menu.input = this.menu.inputGroup.querySelector('.js-input')
+        this.menu.error = this.menu.container.querySelector('.js-error')
         this.menu.previewMessage = this.menu.instance.previewElement.querySelector('.js-preview-message')
         this.menu.previewMessageText = this.menu.previewMessage.querySelector('.js-text')
         this.menu.previewMessageFlag = this.menu.previewMessage.querySelector('.js-flag')
@@ -294,44 +297,72 @@ export class Whispers
                 sanatized = sanatized.replace(emojiRegex(), '')
             
             if(limit)
-                sanatized = sanatized.substring(0, this.count)
+                sanatized = sanatized.substring(0, this.maxLength)
 
             return sanatized
         }
 
-        const submit = () =>
+        const errors = {
+            invalid: 'Lời nhắn này không gửi được.',
+            blocked: 'Lời nhắn có từ ngữ, đường link hoặc số điện thoại không được phép.',
+            too_fast: 'Bạn vừa gửi xong, chờ nửa phút rồi thử lại nhé.',
+            busy: 'Đang có quá nhiều lời nhắn, thử lại sau nhé.',
+            offline: 'Chưa gửi được, kiểm tra mạng rồi thử lại nhé.'
+        }
+
+        const setError = (text = '') =>
+        {
+            this.menu.error.textContent = text
+            this.menu.error.hidden = text === ''
+        }
+
+        let sending = false
+
+        const submit = async () =>
         {
             const sanatized = sanatize(this.menu.input.value, true, true, true)
-            
-            if(sanatized.length && this.game.server.connected)
-            {
-                // Insert
-                this.game.server.send({
-                    type: 'whispersInsert',
-                    message: sanatized,
-                    countryCode: this.menu.inputFlag.country ? this.menu.inputFlag.country.code : '',
-                    x: this.game.player.position.x,
-                    y: this.game.player.position.y,
-                    z: this.game.player.position.z
-                })
 
-                // Close menu
+            if(sending || !sanatized.length || !this.game.server.connected)
+                return
+
+            sending = true
+            setError()
+            this.menu.inputGroup.classList.remove('is-valide')
+
+            const status = await this.game.server.sendWhisper({
+                message: sanatized,
+                countryCode: this.menu.inputFlag.country ? this.menu.inputFlag.country.code : '',
+                x: this.game.player.position.x,
+                y: this.game.player.position.y,
+                z: this.game.player.position.z
+            })
+
+            sending = false
+            updateGroup()
+
+            if(status !== 'ok')
+            {
+                setError(errors[status] ?? errors.offline)
+                return
+            }
+
+            // Close menu
+            if(this.menu.instance.isOpen)
                 this.game.menu.close()
 
-                // Achievement
-                this.game.achievements.setProgress('whisper', 1)
+            // Achievement
+            this.game.achievements.setProgress('whisper', 1)
 
-                // Sound
-                gsap.delayedCall(0.3, () =>
-                {
-                    this.sounds.ignite.play()
-                })
-            }
+            // Sound
+            gsap.delayedCall(0.3, () =>
+            {
+                this.sounds.ignite.play()
+            })
         }
 
         const updateGroup = () =>
         {
-            if(this.menu.input.value.length && this.game.server.connected)
+            if(this.menu.input.value.length && this.game.server.connected && !sending)
                 this.menu.inputGroup.classList.add('is-valide')
             else
                 this.menu.inputGroup.classList.remove('is-valide')
@@ -339,6 +370,8 @@ export class Whispers
 
         this.menu.input.addEventListener('input', () =>
         {
+            setError()
+
             const sanatized = sanatize(this.menu.input.value, false, true, true)
             this.menu.previewMessageText.textContent = sanatized.length ? sanatized : 'Lời nhắn của bạn'
 
@@ -384,6 +417,7 @@ export class Whispers
         {
             this.menu.previewMessageText.textContent = 'Lời nhắn của bạn'
             this.menu.input.value = ''
+            setError()
             updateGroup()
             this.menu.inputFlag.close()
         })

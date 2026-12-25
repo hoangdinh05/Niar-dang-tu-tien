@@ -190,10 +190,10 @@ export class Lightnings
         })
 
         // Create
-        this.anticipationParticles.create = (coordinates, rng) =>
+        this.anticipationParticles.create = (coordinates, rng, elapsed = 0) =>
         {
             // Uniforms
-            const startTime = uniform(this.game.ticker.elapsedScaled)
+            const startTime = uniform(this.game.ticker.elapsedScaled - elapsed)
             
             // Material
             const material = new THREE.SpriteNodeMaterial({ transparent: true })
@@ -426,14 +426,28 @@ export class Lightnings
         )
     }
 
-    create(coordinates, rng)
+    // Arc and sound only
+    flash(coordinates, rng)
+    {
+        this.sounds.near[Math.floor(Math.random() * this.sounds.near.length)].play(coordinates)
+        const arc = this.arc.create(coordinates, rng)
+
+        gsap.delayedCall(this.arc.duration, () =>
+        {
+            arc.removeFromParent()
+            arc.material.dispose()
+        })
+    }
+
+    // "lead" is the time between the first particles and the strike
+    create(coordinates, rng, { lead = this.anticipationParticles.duration, onStrike = null } = {})
     {
         const disposables = []
         
         // Anticipation
-        disposables.push(this.anticipationParticles.create(coordinates, rng))
+        disposables.push(this.anticipationParticles.create(coordinates, rng, this.anticipationParticles.duration - lead))
 
-        gsap.delayedCall(this.anticipationParticles.duration, () =>
+        gsap.delayedCall(lead, () =>
         {
             // Sound
             this.sounds.near[Math.floor(Math.random() * this.sounds.near.length)].play(coordinates)
@@ -443,6 +457,8 @@ export class Lightnings
 
             if(this.game.reveal.step === 2 && vehicleHit)
                 this.game.achievements.setProgress('lightning', 1)
+
+            onStrike?.()
             
             // Arc
             disposables.push(this.arc.create(coordinates, rng))

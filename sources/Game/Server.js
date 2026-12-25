@@ -1,15 +1,24 @@
-import msgpack from 'msgpack-lite'
 import { v4 as uuidv4 } from 'uuid'
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 
+const URL = (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
+
+/**
+ * Messages of the visitors, kept in Supabase (see supabase/migrations).
+ * Both values above are public: the database itself decides what visitors can read and send.
+ */
 export class Server
 {
+    // Without Supabase project, everything which depends on it is hidden
+    static available = !!(URL && KEY)
+
     constructor()
     {
         this.game = Game.getInstance()
 
-        // Unique session ID
+        // Unique browser ID
         this.uuid = localStorage.getItem('uuid')
         if(!this.uuid)
         {
@@ -17,122 +26,138 @@ export class Server
             localStorage.setItem('uuid', this.uuid)
         }
 
+        this.enabled = Server.available
         this.connected = false
         this.initData = null
+        this.whispers = new Map()
+        this.count = parseInt(import.meta.env.VITE_WHISPERS_COUNT) || 30
+        this.refreshInterval = 60 * 1000
         this.events = new Events()
+
         document.documentElement.classList.add('is-server-offline')
 
-        // Without server URL, hide what depends on it (whispers, leaderboard)
-        this.enabled = !!import.meta.env.VITE_SERVER_URL
         if(!this.enabled)
             document.documentElement.classList.add('is-server-disabled')
     }
 
     start()
     {
-        if(this.enabled)
+        if(!this.enabled)
+            return
+
+        this.refresh()
+
+        // Not while the tab is hidden, but as soon as it is back
+        setInterval(() =>
         {
-            // First connect attempt
-            this.connect()
-            
-            // Try connect
-            setInterval(() =>
-            {
-                if(!this.connected)
-                    this.connect()
-            }, 2000)
-        }
-    }
+            if(!document.hidden)
+                this.refresh()
+        }, this.refreshInterval)
 
-    connect()
-    {
-        this.socket = new WebSocket(import.meta.env.VITE_SERVER_URL)
-        this.socket.binaryType = 'arraybuffer'
-
-        this.socket.addEventListener('open', () =>
+        document.addEventListener('visibilitychange', () =>
         {
-            this.connected = true
-            document.documentElement.classList.remove('is-server-offline')
-            document.documentElement.classList.add('is-server-online')
-            this.events.trigger('connected')
-
-            // On message
-            this.socket.addEventListener('message', (message) =>
-            {
-                this.onReceive(message)
-            })
-
-            // Notification (only if been running for a while)
-            if(this.game.ticker.elapsed > 10)
-            {
-                const html = /* html */`
-                    <div class="top">
-                        <div class="title">Server connected</div>
-                    </div>
-                `
-
-                this.game.notifications.show(
-                    html,
-                    'server-connected',
-                    8,
-                    null,
-                    'server-connected'
-                )
-            }
-
-            // On close
-            this.socket.addEventListener('close', () =>
-            {
-                document.documentElement.classList.add('is-server-offline')
-                document.documentElement.classList.remove('is-server-online')
-                this.connected = false
-
-                // Notification
-                const html = /* html */`
-                    <div class="top">
-                        <div class="title">Server disconnected</div>
-                    </div>
-                `
-
-                this.game.notifications.show(
-                    html,
-                    'server-disconnected',
-                    8,
-                    null,
-                    'server-disconnected'
-                )
-                
-                this.events.trigger('disconnected')
-            })
+            if(!document.hidden && performance.now() - this.refreshTime > this.refreshInterval)
+                this.refresh()
         })
     }
 
-    onReceive(message)
+    async request(path, body = null)
     {
-        const data = this.decode(message.data)
-    
-    
+        const response = await fetch(`${URL}/rest/v1/${path}`, {
+            method: body ? 'POST' : 'GET',
+            headers: { apikey: KEY, 'Content-Type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined,
+            signal: AbortSignal.timeout(15000)
+        })
+
+        if(!response.ok)
+            throw new Error(`Supabase ${response.status}`)
+
+        return response.json()
+    }
+
+    setConnected(connected)
+    {
+        if(connected === this.connected)
+            return
+
+        this.connected = connected
+        document.documentElement.classList.toggle('is-server-offline', !connected)
+        document.documentElement.classList.toggle('is-server-online', connected)
+        this.events.trigger(connected ? 'connected' : 'disconnected')
+    }
+
+    async refresh()
+    {
+        this.refreshTime = performance.now()
+
+        try
+        {
+            const sentCount = this.sentCount
+            const list = await this.request(`whispers?select=id,created_at,message,country_code,x,y,z&order=created_at.desc&limit=${this.count}`)
+
+            // A message was sent in the meantime: this list is already outdated
+            if(sentCount === this.sentCount)
+                this.apply(list)
+
+            this.setConnected(true)
+        }
+        catch(error)
+        {
+            console.warn('Whispers cannot be loaded', error)
+            this.setConnected(false)
+        }
+    }
+
+    // Send only what changed
+    apply(list)
+    {
+        const ids = new Set(list.map(whisper => whisper.id))
+        const removed = [ ...this.whispers.values() ].filter(whisper => !ids.has(whisper.id))
+        const changed = list.filter(whisper => this.whispers.get(whisper.id)?.created_at !== whisper.created_at)
+
+        this.whispers = new Map(list.map(whisper => [ whisper.id, whisper ]))
+
         if(this.initData === null)
-            this.initData = data
+            this.initData = { type: 'init', whispers: list }
 
-        this.events.trigger('message', [ data ])
+        if(removed.length)
+            this.events.trigger('message', [ { type: 'whispersDelete', whispers: removed } ])
+
+        if(changed.length)
+            this.events.trigger('message', [ { type: 'whispersInsert', whispers: changed } ])
     }
 
-    send(message)
+    // Resolves to "ok", "invalid", "blocked", "too_fast", "busy" or "offline"
+    async sendWhisper({ message, countryCode, x, y, z })
     {
-        if(!this.connected)
-            return false
+        try
+        {
+            const result = await this.request('rpc/send_whisper', {
+                p_visitor: this.uuid,
+                p_message: message,
+                p_x: x,
+                p_y: y,
+                p_z: z,
+                p_country_code: countryCode || null
+            })
 
-        this.socket.send(this.encode({ uuid: this.uuid, ...message }))
+            if(result.status === 'ok')
+            {
+                this.sentCount++
+
+                const others = [ ...this.whispers.values() ].filter(whisper => whisper.id !== result.whisper.id)
+                this.apply([ result.whisper, ...others ].slice(0, this.count))
+            }
+
+            return result.status
+        }
+        catch(error)
+        {
+            console.warn('Whisper cannot be sent', error)
+            return 'offline'
+        }
     }
 
-    decode(data)
-    {
-        return msgpack.decode(new Uint8Array(data))
-    }
-
-    encode(data)
-    {
-        return msgpack.encode(data)
-    }
+    sentCount = 0
 }

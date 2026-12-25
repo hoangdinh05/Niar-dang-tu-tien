@@ -24,6 +24,7 @@ import { CloudSea } from './CloudSea.js'
 import { Builder } from './Builder.js'
 import { IslandProps } from './IslandProps.js'
 import { Ambience } from './Ambience.js'
+import { Festivals } from './Festivals.js'
 import { SocialLinks } from './SocialLinks.js'
 
 export class World
@@ -67,13 +68,14 @@ export class World
             this.fireballs = new Fireballs()
             this.snow = new Snow()
             this.bushes = new Bushes()
-            this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), '#1f7f6d', '#7fd6a4')
-            this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), '#ff8fa8', '#ffd3dc')
+            this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), ...this.game.seasons.colors.oak)
+            this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), ...this.game.seasons.getBlossomColors())
             this.flowers = new Flowers()
             this.builder = new Builder()
             this.islandProps = new IslandProps(this.builder)
             this.socialLinks = new SocialLinks(this.builder)
             this.ambience = new Ambience(this.builder)
+            this.festivals = new Festivals(this.builder)
         }
         else if(step === 2)
         {
