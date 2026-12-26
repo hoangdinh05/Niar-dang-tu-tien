@@ -6,19 +6,17 @@
         --max-width @css{ min(350px, calc(100% - 88px)) }
 
     position absolute
+    z-index 9 // Above the gains of qi
     top var(--top)
     left calc(50% - var(--max-width) / 2)
     right 0
     width var(--max-width)
 
-    // Below the buttons, then below the qi panel, then below the column of buttons
+    // Below the buttons, then below the qi panel. See phone.styl for the phones
     --top 84px
 
     @media only screen and (max-width 800px)
         --top 132px
-
-    @media only screen and (max-width 520px)
-        --top 280px
 
     .items
         position absolute

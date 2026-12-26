@@ -36,6 +36,12 @@
     @media only screen and (max-width 520px)
         width calc(100vw - 16px)
 
+    // Keyboard open on a lying phone: only the fields
+    @media only screen and (max-height 240px)
+        .scroll-inner > .title
+        .scroll-inner > .text:not(.text-danger)
+            display none
+
     .scene
         display flex
         position relative

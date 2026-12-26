@@ -79,6 +79,7 @@ export class Rendering
         this.postProcessing = new THREE.RenderPipeline(this.renderer)
 
         const scenePass = pass(this.game.scene, this.game.view.camera)
+        this.scenePass = scenePass
         const scenePassColor = scenePass.getTextureNode('output')
 
         this.bloomPass = bloom(scenePassColor)
@@ -171,8 +172,70 @@ export class Rendering
         this.renderer.setPixelRatio(this.game.viewport.pixelRatio)
     }
 
+    // Prepare the shaders and the textures, a bit at each frame.
+    // Otherwise the page freezes each time something is seen for the first time
+    async precompile(onProgress)
+    {
+        // What the camera sees right now
+        await this.compile(onProgress)
+
+        // Then the rest of the world, while the visitor reads the intro
+        this.game.ticker.wait(2, () =>
+        {
+            const invisibles = []
+            const culled = []
+
+            this.game.scene.traverse((child) =>
+            {
+                if(child.visible === false && typeof child.userData.preventPreRender === 'undefined')
+                {
+                    child.visible = true
+                    invisibles.push(child)
+                }
+
+                if(child.frustumCulled)
+                {
+                    child.frustumCulled = false
+                    culled.push(child)
+                }
+            })
+
+            // The list of objects is made right now, the work is done later
+            this.compile()
+
+            for(const child of invisibles)
+                child.visible = false
+
+            for(const child of culled)
+                child.frustumCulled = true
+        })
+    }
+
+    async compile(onProgress = () => {})
+    {
+        this.renderer.setRenderTarget(this.scenePass.renderTarget)
+        this.renderer.setMRT(this.scenePass.getMRT())
+
+        // Never blocks the visitor: what is missing will be prepared when needed
+        try
+        {
+            await Promise.race([
+                this.renderer.compileAsync(this.game.scene, this.game.view.camera, null, (event) => { onProgress(event.loaded / event.total) }),
+                new Promise(resolve => setTimeout(resolve, 15000))
+            ])
+        }
+        catch(error)
+        {
+            console.warn('Precompilation failed', error)
+        }
+    }
+
     async render()
     {
+        // The precompilation leaves its own target between two frames
+        this.renderer.setRenderTarget(null)
+        this.renderer.setMRT(null)
+
         // this.renderer.render(this.game.scene, this.game.view.camera)
         this.postProcessing.render()
 

@@ -50,39 +50,52 @@ export class World
             this.grid = new Grid()
             this.intro = new Intro()
         }
-        else if(step === 1)
-        {
-            this.keepOnLand()
-            this.scatterOnLand()
+    }
 
-            const resources = this.game.resources
+    // One piece at each frame
+    async build(onProgress)
+    {
+        const { resources, seasons, server } = this.game
 
-            this.swordRider = new SwordRider()
-            this.companion = new Companion()
-            this.floor = new Floor()
-            this.cloudSea = new CloudSea()
-            this.grass = new Grass()
-            this.windLines = new WindLines()
-            this.confetti = new Confetti()
-            this.leaves = new Leaves()
-            this.rain = new RainLines()
-            this.lightnings = new Lightnings()
-            this.fireballs = new Fireballs()
-            this.snow = new Snow()
-            this.bushes = new Bushes()
-            this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), ...this.game.seasons.colors.oak)
-            this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), ...this.game.seasons.getBlossomColors())
-            this.flowers = new Flowers()
-            this.builder = new Builder()
-            this.islandProps = new IslandProps(this.builder)
-            this.socialLinks = new SocialLinks(this.builder)
-            this.ambience = new Ambience(this.builder)
-            this.festivals = new Festivals(this.builder)
-        }
-        else if(step === 2)
+        const pieces = [
+            () => { this.keepOnLand() },
+            () => { this.scatterOnLand() },
+            () => { this.swordRider = new SwordRider() },
+            () => { this.companion = new Companion() },
+            () => { this.floor = new Floor() },
+            () => { this.cloudSea = new CloudSea() },
+            () => { this.grass = new Grass() },
+            () => { this.windLines = new WindLines() },
+            () => { this.confetti = new Confetti() },
+            () => { this.leaves = new Leaves() },
+            () => { this.rain = new RainLines() },
+            () => { this.lightnings = new Lightnings() },
+            () => { this.fireballs = new Fireballs() },
+            () => { this.snow = new Snow() },
+            () => { this.bushes = new Bushes() },
+            () => { this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), ...seasons.colors.oak) },
+            () => { this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), ...seasons.getBlossomColors()) },
+            () => { this.flowers = new Flowers() },
+            () => { this.builder = new Builder() },
+            () => { this.islandProps = new IslandProps(this.builder); return this.islandProps.steps },
+            () => { this.socialLinks = new SocialLinks(this.builder) },
+            () => { this.ambience = new Ambience(this.builder) },
+            () => { this.festivals = new Festivals(this.builder) },
+            () => { if(server.enabled) this.whispers = new Whispers() },
+        ]
+
+        for(let i = 0; i < pieces.length; i++)
         {
-            if(this.game.server.enabled)
-                this.whispers = new Whispers()
+            // Some are made of several steps
+            const steps = pieces[i]() ?? []
+            for(const step of steps)
+            {
+                await this.game.nextFrame()
+                step()
+            }
+
+            onProgress((i + 1) / pieces.length)
+            await this.game.nextFrame()
         }
     }
 

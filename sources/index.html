@@ -64,9 +64,24 @@
             </div>
         </div>
 
+        <!-- Moves under the finger -->
+        <div class="js-touch-stick touch-stick" aria-hidden="true">
+            <div class="base"></div>
+            <div class="js-knob knob"></div>
+        </div>
+
         <button class="js-touch-boost touch-boost" aria-label="Giữ để bay nhanh">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M12 5l7 7-7 7"/></svg>
         </button>
+
+        <!-- Phones held upright -->
+        <div class="js-rotate-screen rotate-screen" role="alert">
+            <span class="phone" aria-hidden="true"></span>
+            <div class="title">Xoay ngang điện thoại</div>
+            <p>Trang này chỉ xem được khi màn hình nằm ngang.</p>
+            <button class="js-rotate rotate">Xoay ngang ngay</button>
+            <div class="js-help help" hidden>Tắt khóa xoay màn hình rồi nghiêng máy. Nếu vẫn không xoay, hãy mở trang bằng Safari hoặc Chrome.</div>
+        </div>
 
         <!-- Menu trigger -->
         <button class="js-menu-trigger menu-trigger">
@@ -327,7 +342,7 @@
                                 <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l-1 4L9 18l-3-3L16 5z"/><path d="M4 13l7 7M7 17l-3 3"/></svg></span>
                                 <div class="description">
                                     <h3 class="name">Ngự kiếm phi hành</h3>
-                                    <p><span class="for-keyboard">Bay bằng WASD hoặc phím mũi tên, giữ Shift để tăng tốc.</span><span class="for-touch">Kéo một ngón để bay, giữ nút &raquo; để tăng tốc.</span></p>
+                                    <p><span class="for-keyboard">Bay bằng WASD hoặc phím mũi tên, giữ Shift để tăng tốc.</span><span class="for-touch">Đặt ngón tay ở đâu cũng được, gạt chấm tròn về hướng muốn bay. Giữ nút &raquo; để tăng tốc.</span></p>
                                 </div>
                                 <button class="js-guide-action action" data-action="controls">Cách bay</button>
                             </li>
@@ -489,8 +504,8 @@
                                         <table>
                                             <tbody>
                                                 <tr>
-                                                    <td><span class="key">Một ngón</span></td>
-                                                    <td>Điều khiển kiếm</td>
+                                                    <td><span class="key">Gạt chấm tròn</span></td>
+                                                    <td>Bay về hướng đó</td>
                                                 </tr>
                                                 <tr>
                                                     <td><span class="key">Giữ nút &raquo;</span></td>

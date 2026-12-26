@@ -16,6 +16,7 @@ export class Ticker
         this.deltaScaled = this.delta * this.scale
         this.elapsedScaled = 0
         this.waits = []
+        this.loading = null // While the world is being built: the only thing done at each frame
         this.lastDeltas = []
 
         this.elapsedUniform = uniform(this.elapsed)
@@ -48,6 +49,16 @@ export class Ticker
         this.deltaUniform.value = this.delta
         this.elapsedScaledUniform.value = this.elapsedScaled
         this.deltaScaledUniform.value = this.deltaScaled
+
+        if(this.loading)
+        {
+            this.loading()
+            return
+        }
+
+        // Phone held upright => The world waits until it lies down
+        if(this.game.rotateScreen?.active && this.game.reveal?.step === 2)
+            return
 
         for(let i = 0; i < this.waits.length; i++)
         {

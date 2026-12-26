@@ -241,15 +241,21 @@ export class Whispers
             }
         }
 
+        // One after the other, drawing all the bubbles in the same frame would freeze the page
+        const insertAll = (whispers) =>
+        {
+            whispers.forEach((whisper, index) =>
+            {
+                this.game.ticker.wait(1 + index * 5, () => { this.data.insert(whisper) })
+            })
+        }
+
         // Server message event
         this.game.server.events.on('message', (data) =>
         {
             // Init and insert
             if(data.type === 'init' || data.type === 'whispersInsert')
-            {
-                for(const whisper of data.whispers)
-                    this.data.insert(whisper)
-            }
+                insertAll(data.whispers)
 
             // Delete
             else if(data.type === 'whispersDelete')
@@ -264,8 +270,7 @@ export class Whispers
         // Message already received
         if(this.game.server.initData)
         {
-            for(const whisper of this.game.server.initData.whispers)
-                this.data.insert(whisper)
+            insertAll(this.game.server.initData.whispers)
         }
     }
 

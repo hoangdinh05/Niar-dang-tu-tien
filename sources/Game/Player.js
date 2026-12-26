@@ -2,7 +2,6 @@ import { Game } from './Game.js'
 import gsap from 'gsap'
 import { remapClamp, smallestAngle } from './utilities/maths.js'
 import * as THREE from 'three/webgpu'
-import { Inputs } from './Inputs/Inputs.js'
 import { clamp } from 'three/src/math/MathUtils.js'
 
 export class Player
@@ -200,25 +199,20 @@ export class Player
         this.game.inputs.events.on('suspensionsBackRight', suspensionsUpdate)
         this.game.inputs.events.on('suspensionsBackLeft', suspensionsUpdate)
 
-        this.game.inputs.events.on('suspensions', () =>
+        // Tap on the rider => Jump
+        let tapJumpTimeout = null
+        this.game.inputs.touchStick.events.on('tap', () =>
         {
-            if(this.game.inputs.mode === Inputs.MODE_TOUCH)
-                this.game.inputs.nipple.jump()
-        })
-
-        // Nipple tap jump
-        let nippleJumpTimeout = null
-        this.game.inputs.nipple.events.on('tap', () =>
-        {
-            this.game.inputs.nipple.jump()
+            if(this.state !== Player.STATE_DEFAULT)
+                return
 
             for(let i = 0; i < 4; i++)
                 this.suspensions[i] = 'high'
 
-            if(nippleJumpTimeout)
-                clearTimeout(nippleJumpTimeout)
+            if(tapJumpTimeout)
+                clearTimeout(tapJumpTimeout)
             
-            nippleJumpTimeout = setTimeout(() =>
+            tapJumpTimeout = setTimeout(() =>
             {
                 for(let i = 0; i < 4; i++)
                     this.suspensions[i] = 'low'
@@ -448,34 +442,16 @@ export class Player
             this.steering = - this.game.inputs.gamepad.joysticks.left.safeX
 
         /**
-         * Nipple
+         * Touch stick
          */
-        if(this.game.inputs.nipple.active && this.game.inputs.nipple.progress > 0)
+        const { touchStick } = this.game.inputs
+        touchStick.update(this.rotationY)
+
+        if(touchStick.active && touchStick.progress > 0)
         {
-            if(!this.game.view.focusPoint.isTracking)
-            {
-                // Wait a few frames in case it a multi-touch
-                this.game.ticker.wait(5, () =>
-                {
-                    if(this.game.inputs.nipple.active)
-                        this.game.view.focusPoint.isTracking = true
-                })
-            }
-            this.accelerating = Math.pow(this.game.inputs.nipple.progress, 3)
-            // this.boosting = this.game.inputs.nipple.progress > 0.999
-
-            const angleDeltaAbs = Math.abs(this.game.inputs.nipple.smallestAngle)
-            const angleDeltaAbsNormalized = angleDeltaAbs / ((Math.PI * 2 - this.game.inputs.nipple.forwardAmplitude) / 2)
-            const angleDeltaSign = Math.sign(this.game.inputs.nipple.smallestAngle)
-            const steering = - Math.min(angleDeltaAbsNormalized, 1) * angleDeltaSign
-
-            this.steering = steering
-
-            if(!this.game.inputs.nipple.forward)
-            {
-                this.accelerating *= -1
-                this.steering *= -1
-            }
+            this.game.view.focusPoint.isTracking = true
+            this.accelerating = touchStick.accelerating
+            this.steering = touchStick.steering
         }
     }
 
@@ -499,9 +475,8 @@ export class Player
         // Tracks > Focus point
         this.game.tracks.focusPoint.set(this.position.x, this.position.z)
 
-        // Inputs touch joystick
+        // Direction, for the touch stick
         this.rotationY = Math.atan2(this.game.physicalVehicle.forward.z, this.game.physicalVehicle.forward.x)
-        this.game.inputs.nipple.setCoordinates(this.position.x, this.position.y, this.position.z, this.rotationY)
 
         // Time played
         this.timePlayed.all += this.game.ticker.delta

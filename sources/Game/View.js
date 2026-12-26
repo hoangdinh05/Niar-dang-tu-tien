@@ -217,7 +217,7 @@ export class View
             const savedQuaternion = this.defaultCamera.quaternion.clone()
 
             // Reset with max radius
-            let radiusMax = (this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset)
+            let radiusMax = this.getRadiusMax()
 
             if(this.game.quality.level === 0)
                 radiusMax *= 1 - this.zoom.speedAmplitude
@@ -329,6 +329,15 @@ export class View
         }
     }
 
+    // Further away on phones, where everything is small, and on narrow screens
+    getRadiusMax()
+    {
+        const { edges, phoneOffset, nonIdealRatioOffset } = this.spherical.radius
+        const isPhone = Math.min(this.game.viewport.width, this.game.viewport.height) <= 520
+
+        return edges.max + (isPhone ? phoneOffset : 0) + this.ratioOverflow * nonIdealRatioOffset
+    }
+
     setSpherical()
     {
         this.spherical = {}
@@ -337,6 +346,7 @@ export class View
 
         this.spherical.radius = {}
         this.spherical.radius.edges = { min: 15, max: 30 }
+        this.spherical.radius.phoneOffset = 6
         this.spherical.radius.current = lerp(this.spherical.radius.edges.min, this.spherical.radius.edges.max, 1 - this.zoom.smoothedRatio)
         this.spherical.radius.nonIdealRatioOffset = 9
 
@@ -703,7 +713,7 @@ export class View
         }
 
         // Radius
-        const radiusMax = this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset
+        const radiusMax = this.getRadiusMax()
         this.spherical.radius.current = lerp(this.spherical.radius.edges.min, radiusMax, 1 - this.zoom.smoothedRatio)
         this.spherical.offset.setFromSphericalCoords(this.spherical.radius.current, this.spherical.phi, this.spherical.theta)
 

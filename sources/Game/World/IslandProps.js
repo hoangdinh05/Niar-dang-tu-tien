@@ -23,18 +23,21 @@ export class IslandProps
         this.currentIsland = null
         this.readable = [] // Points where nothing should hide what is behind
 
-        this.setGate()
-        this.setLobby()
-        this.setPavilion()
-        this.setCareer()
-        this.setFurnace()
-        this.setBoard()
-        this.setFormation()
-        this.setBridges()
-        this.setLanterns()
-        this.setRoutes()
-        this.setRocks()
-        this.setVisits()
+        // Too long for a single frame (see World.js)
+        this.steps = [
+            () => { this.setGate() },
+            () => { this.setLobby() },
+            () => { this.setPavilion() },
+            () => { this.setCareer() },
+            () => { this.setFurnace() },
+            () => { this.setBoard() },
+            () => { this.setFormation() },
+            () => { this.setBridges() },
+            () => { this.setLanterns() },
+            () => { this.setRoutes() },
+            () => { this.setRocks() },
+            () => { this.setVisits() },
+        ]
 
         this.game.ticker.events.on('tick', () =>
         {

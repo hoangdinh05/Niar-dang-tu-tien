@@ -5,7 +5,7 @@ import { Pointer } from './Pointer.js'
 import Keyboard from './Keyboard.js'
 import { InteractiveButtons } from './InteractiveButtons.js'
 import { Wheel } from './Wheel.js'
-import { Nipple } from './Nipple.js'
+import { TouchStick } from './TouchStick.js'
 import ObservableSet from '../utilities/ObservableSet.js'
 
 export class Inputs
@@ -45,7 +45,7 @@ export class Inputs
         this.setPointer()
         this.setWheel()
         this.setInteractiveButtons()
-        this.setNipple()
+        this.setTouchStick()
 
         this.addActions(actions)
         
@@ -170,19 +170,19 @@ export class Inputs
         boostElement.addEventListener('contextmenu', (event) => { event.preventDefault() })
     }
 
-    setNipple()
+    setTouchStick()
     {
-        this.nipple = new Nipple()
+        this.touchStick = new TouchStick()
         this.addActions([
-            { name: 'nipplePointer', categories: [ 'wandering', 'racing' ], keys: [ 'Pointer.any' ] },
+            { name: 'touchStickPointer', categories: [ 'wandering', 'racing' ], keys: [ 'Pointer.any' ] },
         ])
 
-        this.events.on('nipplePointer', (action) =>
+        this.events.on('touchStickPointer', (action) =>
         {
             if(this.mode !== Inputs.MODE_TOUCH)
                 return
                 
-            this.nipple.updateFromPointer(this.pointer, action)
+            this.touchStick.updateFromPointer(this.pointer, action)
         })
     }
 
@@ -349,6 +349,5 @@ export class Inputs
     {
         this.pointer.update()
         this.gamepad.update()
-        this.nipple.update()
     }
 }

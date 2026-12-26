@@ -1,0 +1,170 @@
+/**
+ * Everything that floats above the world, smaller on phones (upright or lying) to leave room for the view.
+ * Has to stay the last import.
+ */
+@media only screen and (max-width 520px), only screen and (max-height 520px)
+
+    // Qi panel
+    .cultivation
+        top 10px
+
+        .panel
+            width 122px
+            padding 3px 8px 6px 9px
+
+        .line
+            margin-bottom 2px
+
+        .realm
+            font-size 14px
+
+        .count
+            font-size 11px
+
+        .bar
+            height 3px
+
+        .breakthrough
+            width 122px
+            padding 3px 0 5px 0
+            font-size 15px
+
+        .hints
+            width 220px
+            padding 8px 10px 9px 10px
+            font-size 12px
+
+        .gains
+            padding 4px 0 0 9px
+
+        .gain
+            font-size 12px
+
+    // Menu, map and path
+    .menu-trigger
+    .map-trigger
+        width 34px
+        height 34px
+
+        // The finger still gets a comfortable area
+        &::before
+            content ''
+            position absolute
+            top -4px
+            right 0
+            bottom -4px
+            left -10px
+
+        .button-inner::after
+            top 2px
+            bottom 2px
+            left 2px
+
+        .icon-container
+            transform scale(0.78)
+
+    .menu-trigger
+        top 10px
+
+    .map-trigger
+        top 52px
+
+    .alignment-trigger
+        top 94px
+
+    // Guide and whispers, the button is taller than what is visible
+    .label-triggers
+        top 4px
+        right 46px
+        gap 10px
+
+        @media only screen and (max-width 520px)
+            top 134px
+            right 0
+            gap 0
+
+    .label-trigger
+        height 40px
+        padding 6px 0
+
+        &::before
+            top 6px
+            bottom 6px
+
+        .button-inner
+            gap 5px
+            padding 0 8px 0 9px
+
+            &::after
+                top 2px
+                bottom 2px
+                left 2px
+
+        .label
+            font-size 12px
+
+        .icon
+            width 15px
+            height 15px
+
+        .mark
+            width 16px
+            height 16px
+            font-size 12px
+
+    // Trial, between the qi panel and the buttons
+    .tribulation
+        top 10px
+        padding 4px 8px 8px 8px
+
+        @media only screen and (max-width 520px)
+            left 132px
+            width calc(100% - 184px)
+            margin-left 0
+
+        .title
+            margin-bottom 2px
+            font-size 15px
+
+        .shields
+            margin-bottom 6px
+
+        .shield
+            width 9px
+            height 9px
+
+        .bar
+            height 4px
+
+    .notifications
+        left 10px
+        --top 54px
+
+        html.is-mode-touch &
+            --max-width @css{ min(270px, calc(100% - 60px)) }
+
+        .notification
+            padding 8px 12px 10px 10px
+            font-size 13px
+
+            &.is-achievement .bottom .description
+                font-size 13px
+
+            &[class*='is-'] .title
+            &[class*='is-'] .top .title
+                font-size 19px
+
+    // Bottom of the screen
+    .touch-buttons .list
+        font-size 38px
+
+    .touch-boost
+        width 60px
+        height 60px
+
+        svg
+            width 31px
+            height 31px
+
+    .touch-stick:not(.is-active)
+        transform scale(0.8)

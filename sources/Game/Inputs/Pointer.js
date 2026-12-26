@@ -117,9 +117,10 @@ export class Pointer
             this.update()
         }, { passive: true })
 
-        this.element.addEventListener('touchend', (_event) =>
+        const touchEnd = (_event) =>
         {
-            _event.preventDefault()
+            if(_event.cancelable)
+                _event.preventDefault()
 
             this.upcomingTouches = [ ..._event.targetTouches ]
 
@@ -127,7 +128,10 @@ export class Pointer
                 this.upcomingDown = false
 
             this.update()
-        })
+        }
+
+        this.element.addEventListener('touchend', touchEnd)
+        this.element.addEventListener('touchcancel', touchEnd) // Call, notification or gesture of the phone
 
         this.element.addEventListener('contextmenu', (_event) =>
         {

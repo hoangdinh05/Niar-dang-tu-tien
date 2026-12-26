@@ -48,9 +48,9 @@ import { Achievements } from './Achievements.js'
 import { Notifications } from './Notifications.js'
 import { Quality } from './Quality.js'
 import { Menu } from './Menu.js'
+import { RotateScreen } from './RotateScreen.js'
 import { Guide } from './Guide.js'
 import { Title } from './Title.js'
-import { PreRenderer } from './PreRenderer.js'
 import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
@@ -102,6 +102,7 @@ export class Game
         this.modals = new Modals()
         this.menu = new Menu()
         this.guide = new Guide()
+        this.rotateScreen = new RotateScreen()
         this.rendering = new Rendering()
         await this.rendering.setRenderer()
 
@@ -156,7 +157,7 @@ export class Game
             ],
             (toLoad, total) =>
             {
-                this.world.intro.updateProgress(1 - toLoad / total)
+                this.world.intro.updateProgress((1 - toLoad / total) * 0.6)
             }
         )
 
@@ -167,29 +168,53 @@ export class Game
         this.RAPIER = RAPIER
         this.resources = { ...newResources, ...this.resources }
 
+        // Build the world a bit at each frame, meanwhile only the intro is displayed, at a lower frame rate
+        const introObjects = [ ...this.scene.children ]
+        let renderTime = 0
+        this.ticker.loading = () =>
+        {
+            this.world.intro.update()
+
+            // Most of the time goes to the preparation
+            if(performance.now() - renderTime < 100)
+                return
+
+            renderTime = performance.now()
+
+            const { children } = this.scene
+            this.scene.children = introObjects
+            this.rendering.render()
+            this.scene.children = children
+        }
+
         this.terrain = new Terrain()
+        await this.nextFrame()
         this.physics = new Physics()
         this.wireframe = new PhysicsWireframe()
+        await this.nextFrame()
         this.physicalVehicle = new PhysicsVehicle()
+        await this.nextFrame()
         this.zones = new Zones()
         this.player = new Player()
         this.closingManager = new ClosingManager()
         this.interactivePoints = new InteractivePoints()
         this.konamiCode = new KonamiCode()
         this.achievements = new Achievements()
+        await this.nextFrame()
         this.map = new Map()
         this.title = new Title()
+        await this.nextFrame()
         this.scrolls = new Scrolls()
         this.cultivation = new Cultivation()
         this.tribulation = new Tribulation()
         this.comic = new Comic()
         // this.monitoring = new Monitoring()
-        this.world.step(1)
+        await this.world.build((progress) => { this.world.intro.updateProgress(0.6 + progress * 0.1) })
         this.overlay = new Overlay()
 
-        // Pre-render if quality high
-        if(this.quality.level === 0 && this.rendering.renderer.backend.isWebGPUBackend)
-            PreRenderer.render()
+        await this.nextFrame()
+        await this.rendering.precompile((progress) => { this.world.intro.updateProgress(0.7 + progress * 0.3) })
+        this.ticker.loading = null
 
         this.ticker.wait(3, () =>
         {
@@ -201,6 +226,15 @@ export class Game
         {
             this.achievements.setProgress('debug', 1)
         }
+    }
+
+    // Let the browser display something in the middle of a long work
+    nextFrame()
+    {
+        if(document.hidden)
+            return Promise.resolve()
+
+        return new Promise(resolve => requestAnimationFrame(() => { setTimeout(resolve) }))
     }
 
     reset()
