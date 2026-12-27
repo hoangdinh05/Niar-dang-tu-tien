@@ -1,6 +1,6 @@
 # Niar - tu tiên
 
-Cultivation-themed 3D portfolio, based on [folio-2025](https://github.com/brunosimon/folio-2025) by Bruno Simon (MIT license, see [license.md](./license.md)).
+Cultivation-themed 3D portfolio, (MIT license, see [license.md](./license.md)).
 
 ![image info](./static/social/share-image.png)
 
