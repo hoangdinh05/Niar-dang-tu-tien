@@ -128,7 +128,7 @@ export class Server
             this.events.trigger('message', [ { type: 'whispersInsert', whispers: changed } ])
     }
 
-    // Resolves to "ok", "invalid", "blocked", "too_fast", "busy" or "offline"
+    // Resolves to "ok", "invalid", "too_fast", "busy" or "offline"
     async sendWhisper({ message, name, x, y, z })
     {
         try

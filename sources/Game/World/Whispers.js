@@ -352,7 +352,6 @@ export class Whispers
 
         const errors = {
             invalid: 'Tên hoặc lời nhắn này không gửi được.',
-            blocked: 'Tên hoặc lời nhắn có từ ngữ, đường link hoặc số điện thoại không được phép.',
             too_fast: 'Bạn vừa gửi xong, chờ nửa phút rồi thử lại nhé.',
             busy: 'Đang có quá nhiều lời nhắn, thử lại sau nhé.',
             offline: 'Chưa gửi được, kiểm tra mạng rồi thử lại nhé.'
