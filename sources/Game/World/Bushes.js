@@ -8,7 +8,7 @@ export class Bushes
     {
         this.game = Game.getInstance()
 
-        const [ colorANode, colorBNode ] = this.game.seasons.colors.bushes
+        const [ colorANode, colorBNode ] = this.game.seasons.getWarmColors('bushes')
         this.colorANode = colorANode
         this.colorBNode = colorBNode
         this.foliage = new Foliage(this.game.resources.bushesReferences.scene.children, this.colorANode, this.colorBNode)

@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu'
-import { color, Fn, float, hash, instanceIndex, mix, positionLocal, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { color, Fn, float, hash, instanceIndex, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { alea } from 'seedrandom'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 import { remapClamp } from '../utilities/maths.js'
 
 /**
- * Tết: fireworks at night, couplets on the gate and kumquat trees
- * Trung thu: big moon with its reflection on the clouds and star lanterns. The moon is also there, in red, on the demonic path
+ * Spring has the fireworks at night, the couplets on the gate and the kumquat trees of Tết
+ * Autumn has the big moon, its light on the clouds and the star lanterns of Trung thu. The moon is also there, in red, on the demonic path
  * Built the first time they are needed
  */
 export class Festivals
@@ -23,19 +23,19 @@ export class Festivals
         {
             const { name } = this.game.seasons
 
-            if(name === 'tet' && !this.tet)
-                this.setTet()
+            if(name === 'spring' && !this.spring)
+                this.setSpring()
 
-            if(name === 'midAutumn' && !this.midAutumn)
-                this.setMidAutumn()
+            if(name === 'autumn' && !this.autumn)
+                this.setAutumn()
 
-            if(this.tet)
-                this.tet.group.visible = name === 'tet'
+            if(this.spring)
+                this.spring.group.visible = name === 'spring'
 
-            if(this.midAutumn)
-                this.midAutumn.group.visible = name === 'midAutumn'
+            if(this.autumn)
+                this.autumn.group.visible = name === 'autumn'
 
-            const hasMoon = name === 'midAutumn' || this.game.alignment.isDemonic
+            const hasMoon = name === 'autumn' || this.game.alignment.isDemonic
             if(hasMoon && !this.moon)
                 this.setMoon()
 
@@ -53,10 +53,10 @@ export class Festivals
         }, 10)
     }
 
-    setTet()
+    setSpring()
     {
-        this.tet = { group: new THREE.Group(), delay: 1 }
-        this.game.scene.add(this.tet.group)
+        this.spring = { group: new THREE.Group(), delay: 1 }
+        this.game.scene.add(this.spring.group)
 
         this.setCouplets()
         this.setFireworks()
@@ -78,9 +78,9 @@ export class Festivals
                 builder.addBox(gate, materials.gold, [ 0.12, 0.1, width + 0.16 ], [ 0.41, y + side * height * 0.5, z ])
         }
 
-        addScroll([ 'Tân', 'niên', 'hạnh', 'phúc' ], 0.95, 2.9, 2.55, - 3.2, 0.5)
+        addScroll([ 'Tân', 'xuân', 'hạnh', 'phúc' ], 0.95, 2.9, 2.55, - 3.2, 0.5)
         addScroll([ 'Vạn', 'sự', 'như', 'ý' ], 0.95, 2.9, 2.55, 3.2, 0.5)
-        addScroll([ 'Chúc Mừng Năm Mới' ], 4.3, 0.8, 3.75, 0, 0.55)
+        addScroll([ 'Cung Chúc Tân Xuân' ], 4.3, 0.8, 3.75, 0, 0.55)
 
         // Kumquat trees
         for(const z of [ - 4.75, 4.75 ])
@@ -105,14 +105,14 @@ export class Festivals
         model.position.set(31, 0, 34.6)
         model.quaternion.copy(builder.getRotation([ 11, 15.5 ]))
         builder.setShadows(model)
-        this.tet.group.add(model)
+        this.spring.group.add(model)
     }
 
     setFireworks()
     {
         const count = 170
         const palette = [ '#ff5a4a', '#ffd25a', '#7dffd9', '#ff8ac8', '#8ab8ff', '#fff1c0' ]
-        this.tet.fireworks = []
+        this.spring.fireworks = []
 
         for(let i = 0; i < 6; i++)
         {
@@ -158,12 +158,12 @@ export class Festivals
             mesh.frustumCulled = false
             mesh.visible = false
             mesh.renderOrder = 3
-            this.tet.group.add(mesh)
-            this.tet.fireworks.push({ mesh, rise, burst, height, tint })
+            this.spring.group.add(mesh)
+            this.spring.fireworks.push({ mesh, rise, burst, height, tint })
         }
 
-        this.tet.palette = palette
-        this.tet.sound = this.game.audio.register({
+        this.spring.palette = palette
+        this.spring.sound = this.game.audio.register({
             path: 'sounds/hits/defaults/Impact Soft 03.mp3',
             autoplay: false,
             loop: false,
@@ -175,7 +175,7 @@ export class Festivals
 
     launchFirework()
     {
-        const firework = this.tet.fireworks.find(_firework => !_firework.mesh.visible)
+        const firework = this.spring.fireworks.find(_firework => !_firework.mesh.visible)
 
         if(!firework)
             return
@@ -188,7 +188,7 @@ export class Festivals
         const distance = direction.y < - 0.05 ? Math.min((height - origin.y) / direction.y, 60) : 60
         firework.mesh.position.set(origin.x + direction.x * distance, - 0.5, origin.z + direction.z * distance)
         firework.height.value = height + 0.5
-        firework.tint.value.set(this.tet.palette[Math.floor(Math.random() * this.tet.palette.length)])
+        firework.tint.value.set(this.spring.palette[Math.floor(Math.random() * this.spring.palette.length)])
         firework.rise.value = 0
         firework.burst.value = 0
         firework.mesh.visible = true
@@ -199,15 +199,15 @@ export class Festivals
             delay: 1,
             duration: 2.2,
             ease: 'none',
-            onStart: () => { this.tet.sound.play() },
+            onStart: () => { this.spring.sound.play() },
             onComplete: () => { firework.mesh.visible = false }
         })
     }
 
-    setMidAutumn()
+    setAutumn()
     {
-        this.midAutumn = { group: new THREE.Group() }
-        this.game.scene.add(this.midAutumn.group)
+        this.autumn = { group: new THREE.Group() }
+        this.game.scene.add(this.autumn.group)
 
         this.setStarLanterns()
     }
@@ -267,10 +267,10 @@ export class Festivals
         const redMap = this.createMoonTexture(true)
         const moonColor = position => mix(texture(map, position).rgb, texture(redMap, position).rgb, strength)
 
-        // Rising from the clouds, in the middle of the archipelago
-        const radius = 5.5
+        // Rising from the clouds, between the two bridges in front of the gate
+        const radius = 4.8
         this.moon.disc = new THREE.Group()
-        this.moon.disc.position.set(16, 3.4, - 7)
+        this.moon.disc.position.set(5.5, 2.9, 22.5)
         group.add(this.moon.disc)
 
         const moonMaterial = new THREE.MeshBasicNodeMaterial()
@@ -290,29 +290,70 @@ export class Festivals
         halo.renderOrder = 2
         this.moon.disc.add(halo)
 
-        this.moon.reflectionStrength = uniform(1)
+        this.setMoonlight()
+    }
 
-        // Reflection on the clouds: follows the view, like a real one
-        const reflectionMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
-        reflectionMaterial.outputNode = Fn(() =>
+    /**
+     * Light of the moon on the clouds: a trail under the moon, from its foot toward the camera,
+     * and a fainter one in front of the player when the moon is far
+     * Only the outline follows the view, the ripples stay on the clouds
+     */
+    setMoonlight()
+    {
+        const { night } = this.builder
+        const { strength } = this.game.alignment
+        const { perlin } = this.game.noises
+        const { theta } = this.game.view.spherical
+        const { position } = this.moon.disc
+        const toCamera = vec2(Math.sin(theta), Math.cos(theta))
+        const toRight = vec2(Math.cos(theta), - Math.sin(theta))
+        const foot = vec2(position.x, position.z)
+
+        this.moon.focus = uniform(vec2(0))
+        this.moon.farStrength = uniform(0)
+
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+        material.outputNode = Fn(() =>
         {
             const time = this.game.ticker.elapsedScaledUniform
-            const wave = texture(this.game.noises.perlin, uv().mul(vec2(0.5, 1.4)).add(vec2(time.mul(0.012), time.mul(0.02)))).r.sub(0.5)
-            const newUv = uv().add(vec2(wave.mul(0.16), wave.mul(0.04)))
-            const distance = newUv.sub(0.5).length().mul(2.6) // Room for the waves inside of the plane
-            const alpha = smoothstep(1, 0.88, distance).mul(0.5).add(smoothstep(1.2, 0.6, distance).mul(0.08)).mul(night).mul(this.moon.reflectionStrength)
-            return vec4(moonColor(newUv.sub(0.5).mul(1.3).add(0.5)), alpha)
+            const ground = positionWorld.xz
+            const x = ground.dot(toRight)
+            const y = ground.dot(toCamera)
+
+            // Long across the view, short along it
+            const slow = texture(perlin, vec2(x.mul(0.02).add(time.mul(0.004)), y.mul(0.11).sub(time.mul(0.006)))).r
+            const quick = texture(perlin, vec2(x.mul(0.05).sub(time.mul(0.009)), y.mul(0.3).add(time.mul(0.008)))).r
+            const ripples = slow.mul(0.6).add(quick.mul(0.4))
+
+            const getTrail = (origin, width, length) =>
+            {
+                const relative = ground.sub(origin)
+                const along = relative.dot(toCamera).div(length) // From 0 to 1
+                const across = relative.dot(toRight).add(slow.sub(0.5).mul(along.mul(5))).abs().div(width)
+                const shape = smoothstep(1, 0.1, across).mul(smoothstep(0.07, 0.22, along)).mul(smoothstep(1, 0.3, along))
+
+                // Broken further and further from the moon
+                const threshold = mix(0.3, 0.6, along.clamp(0, 1))
+                return shape.mul(smoothstep(threshold, threshold.add(0.12), ripples).mul(0.8).add(0.2))
+            }
+
+            const near = getTrail(foot, 5, 15).mul(0.75)
+            const far = getTrail(this.moon.focus, 4.5, 20).mul(this.moon.farStrength).mul(0.4)
+            const shore = smoothstep(0.75, 1, this.game.terrain.terrainNode(ground).b) // Not on the sand
+            const light = near.add(far).mul(night).mul(shore)
+            return vec4(mix(color('#ffebc0'), color('#ff3a4e'), strength).mul(light), 1)
         })()
-        this.moon.reflection = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), reflectionMaterial)
-        this.moon.reflection.rotation.set(- Math.PI * 0.5, 0, Math.PI * 0.25)
-        this.moon.reflection.renderOrder = 1
-        group.add(this.moon.reflection)
+
+        this.moon.light = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(- Math.PI * 0.5), material)
+        this.moon.light.position.y = this.game.water.surfaceElevation + 0.3
+        this.moon.light.renderOrder = 1
+        this.moon.group.add(this.moon.light)
     }
 
     // "Đèn ông sao" floating along the shores
     setStarLanterns()
     {
-        const { group } = this.midAutumn
+        const { group } = this.autumn
         const star = new THREE.Shape()
         for(let i = 0; i < 10; i++)
         {
@@ -332,33 +373,45 @@ export class Festivals
 
         const rng = new alea('starLanterns')
         const islands = this.game.terrain.islands
-        this.midAutumn.stars = []
+        this.autumn.stars = []
 
         const add = (x, y, z) =>
         {
             const lantern = new THREE.Group()
-            const body = new THREE.Mesh(starGeometry, materials[this.midAutumn.stars.length % materials.length])
+            const body = new THREE.Mesh(starGeometry, materials[this.autumn.stars.length % materials.length])
             lantern.add(body, new THREE.Mesh(ringGeometry, this.builder.materials.goldLit))
             lantern.position.set(x, y, z)
-            lantern.scale.setScalar(1.15)
+            lantern.scale.setScalar(1.3)
             this.builder.setShadows(lantern)
             group.add(lantern)
-            this.midAutumn.stars.push({ lantern, y, offset: rng() * 10 })
+            this.autumn.stars.push({ lantern, y, offset: rng() * 10 })
         }
 
-        // Around the islands, out of the paths
+        // Along the paths, where nothing hides them
+        const obstacles = [
+            ...this.game.world.islandProps.lanternPositions,
+            ...this.game.interactivePoints.items.map(({ position }) => [ position.x, position.y ]),
+            [ 41.4, 35.3 ], [ 39.8, 33.5 ], // Around the stone with the name
+        ]
+        const isNear = (position, x, z, distance) => Math.hypot(position[0] - x, position[1] - z) < distance
         for(const island of islands.items)
         {
             let left = island.name === 'landing' ? 7 : 5
 
-            for(let i = 0; i < 200 && left > 0; i++)
+            for(let i = 0; i < 600 && left > 0; i++)
             {
                 const angle = rng() * Math.PI * 2
-                const radius = island.radius * (0.55 + rng() * 0.65)
+                const radius = island.radius * rng()
                 const x = island.position[0] + Math.cos(angle) * radius
                 const z = island.position[1] + Math.sin(angle) * radius
 
-                if(islands.getPath(x, z, 1.6) > 0 || this.midAutumn.stars.some(({ lantern }) => Math.hypot(lantern.position.x - x, lantern.position.z - z) < 6))
+                if(islands.getPath(x, z, 1.4) > 0 || islands.getPath(x, z, 4) === 0)
+                    continue
+
+                if(obstacles.some(position => isNear(position, x, z, 2.8)) || island.trees.some(tree => isNear(tree.position, x, z, 3.5)) || (island.building && isNear(island.building.position, x, z, 6.5)))
+                    continue
+
+                if(this.autumn.stars.some(({ lantern }) => Math.hypot(lantern.position.x - x, lantern.position.z - z) < 6))
                     continue
 
                 add(x, 2.1 + rng() * 1.1, z)
@@ -370,7 +423,7 @@ export class Festivals
     greet(name)
     {
         this.greeted = name
-        const [ title, text ] = name === 'tet' ? [ 'Chúc mừng năm mới', 'An khang thịnh vượng, tu vi tăng tiến' ] : [ 'Trung thu đoàn viên', 'Trăng đã mọc giữa biển mây' ]
+        const [ title, text ] = name === 'spring' ? [ 'Xuân sang Tết đến', 'An khang thịnh vượng, tu vi tăng tiến' ] : [ 'Trăng thu đoàn viên', 'Trăng đã mọc giữa biển mây' ]
 
         this.game.notifications.show(
             /* html */`
@@ -390,22 +443,22 @@ export class Festivals
         const { name } = this.game.seasons
         this.time += delta
 
-        if(this.game.reveal.step === 2 && this.greeted !== name && [ 'tet', 'midAutumn' ].includes(name))
+        if(this.game.reveal.step === 2 && this.greeted !== name && [ 'spring', 'autumn' ].includes(name))
             this.greet(name)
 
-        if(name === 'tet')
+        if(name === 'spring')
         {
-            this.tet.delay -= delta
+            this.spring.delay -= delta
 
-            if(this.tet.delay < 0 && this.builder.night.value > 0.4 && this.game.reveal.step === 2)
+            if(this.spring.delay < 0 && this.builder.night.value > 0.4 && this.game.reveal.step === 2)
             {
-                this.tet.delay = 0.5 + Math.random() * 1.6
+                this.spring.delay = 0.5 + Math.random() * 1.6
                 this.launchFirework()
             }
         }
-        else if(name === 'midAutumn')
+        else if(name === 'autumn')
         {
-            for(const star of this.midAutumn.stars)
+            for(const star of this.autumn.stars)
             {
                 star.lantern.position.y = star.y + Math.sin(this.time * 1.1 + star.offset) * 0.18
                 star.lantern.rotation.y = Math.PI * 0.25 + Math.sin(this.time * 0.6 + star.offset) * 0.5
@@ -414,13 +467,17 @@ export class Festivals
 
         if(this.moon?.group.visible)
         {
-            const { disc, reflection } = this.moon
-            const { focusPoint, camera } = this.game.view
+            const { disc, light, focus, farStrength } = this.moon
+            const { focusPoint, camera, spherical } = this.game.view
+            const { x, z } = focusPoint.position
 
             disc.quaternion.copy(camera.quaternion)
-            // One moon at a time on the screen
-            this.moon.reflectionStrength.value = remapClamp(Math.hypot(focusPoint.position.x - disc.position.x, focusPoint.position.z - disc.position.z), 22, 30, 0, 1)
-            reflection.position.set(focusPoint.position.x - 9, this.game.water.surfaceElevation + 0.3, focusPoint.position.z - 3)
+            light.position.x = x
+            light.position.z = z
+
+            // From the top of the screen
+            focus.value.set(x - Math.sin(spherical.theta) * 13, z - Math.cos(spherical.theta) * 13)
+            farStrength.value = remapClamp(Math.hypot(x - disc.position.x, z - disc.position.z), 22, 32, 0, 1)
         }
     }
 }

@@ -87,7 +87,7 @@ export class Leaves
         const weightBuffer = instancedArray(weightArray, 'float')
 
         // Color buffer
-        const [ colorA, colorB ] = this.game.seasons.colors.leaves
+        const [ colorA, colorB ] = this.game.seasons.getWarmColors('leaves', 1.8)
         const colorNode = Fn(() =>
         {
             const mixStrength = hash(instanceIndex.add(99))

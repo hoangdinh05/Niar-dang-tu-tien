@@ -665,6 +665,7 @@ export class IslandProps
         }
 
         places.push(...this.bridgeLanterns)
+        this.lanternPositions = places.map(({ position }) => [ position.x, position.y ])
 
         // Post with an arm toward the path
         const { paper, metal } = createLantern(1.25)

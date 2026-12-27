@@ -19,7 +19,7 @@ export class Seasons
         this.names = Object.keys(seasons)
         this.automaticName = getSeasonName()
         this.snow = uniform(0) // On the trees and the roofs
-        this.festive = uniform(0) // Tết at night
+        this.warmth = uniform(0) // Nights of spring and autumn
         this.colors = {}
 
         const saved = localStorage.getItem('season')
@@ -106,16 +106,16 @@ export class Seasons
         return mix(baseNode, color('#f3fbff'), smoothstep(low, high, normalWorld.y).mul(this.snow))
     }
 
-    // The night light turns pink into purple: keep the peach blossoms pink during the Tết nights
-    getBlossomColors()
+    // The blue light of the night turns pink into purple and gold into black: keep the blossoms and the autumn leaves warm
+    getWarmColors(name, gain = 1)
     {
-        return this.colors.cherry.map(_uniform => _uniform.mul(mix(vec3(1), vec3(3.4, 1.25, 1.1), this.festive)))
+        return this.colors[name].map(_uniform => _uniform.mul(mix(vec3(1), vec3(3.4, 1.25, 1.1).mul(gain), this.warmth)))
     }
 
     update()
     {
         if(this.game.world?.builder) // The world comes after the loading
-            this.festive.value = this.name === 'tet' && !this.game.alignment.isDemonic ? this.game.world.builder.night.value : 0
+            this.warmth.value = [ 'spring', 'autumn' ].includes(this.name) && !this.game.alignment.isDemonic ? this.game.world.builder.night.value : 0
 
         if(this.game.world?.snow)
             this.snow.value = remapClamp(this.game.world.snow.elevation.value, - 0.6, 0, 0, 0.95)
