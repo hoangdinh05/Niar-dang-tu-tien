@@ -1,4 +1,4 @@
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl'
 import * as THREE from 'three/webgpu'

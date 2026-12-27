@@ -18,13 +18,6 @@ export class Reveal
         this.color = uniform(color('#6ff0cd'))
         this.intensity = uniform(5.5)
         this.intensityMultiplier = 1
-        this.sound = this.game.audio.register({
-            path: 'sounds/reveal/reveal-1.mp3',
-            autoplay: false,
-            loop: false,
-            volume: 0.5,
-            preload: true
-        })
 
         if(this.game.debug.active)
         {
@@ -84,9 +77,8 @@ export class Reveal
                     }
                 )
 
-                // Intro loader => Show label and sound button
+                // Intro loader => Show label
                 this.game.world.intro.setText()
-                this.game.world.intro.setSoundButton()
                 this.game.ticker.wait(1, () =>
                 {
                     this.game.world.intro.showLabel()
@@ -148,10 +140,6 @@ export class Reveal
         }
         else if(step === 1)
         {
-            // Audio
-            this.game.audio.init()
-            this.sound.play()
-
             // Reveal
             gsap.to(
                 this.distance,
@@ -217,8 +205,6 @@ export class Reveal
             this.game.world.intro = null
 
             this.game.overlay.moveOnTop()
-
-            this.game.server.start()
 
             this.game.menu.preopen()
 

@@ -5,6 +5,8 @@ import { Inputs } from './Inputs/Inputs.js'
 import { Physics } from './Physics/Physics.js'
 import { Rendering } from './Rendering.js'
 import { ResourcesLoader } from './ResourcesLoader.js'
+import { LoadingHelp } from './LoadingHelp.js'
+import { Preparation } from './Preparation.js'
 import { Ticker } from './Ticker.js'
 import { Time } from './Time.js'
 import { Player } from './Player.js'
@@ -70,7 +72,7 @@ export class Game
 
         Game.instance = this
 
-        this.init()
+        this.init().catch((error) => { this.loadingHelp.fail(error) })
     }
 
     async init()
@@ -78,11 +80,13 @@ export class Game
         // Setup
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
+        this.loadingHelp = new LoadingHelp()
         document.documentElement.classList.add('is-started')
 
         // First batch for intro
         this.scene = new THREE.Scene()
         this.debug = new Debug()
+        await this.debug.start()
         this.resourcesLoader = new ResourcesLoader()
         this.quality = new Quality()
         this.server = new Server()
@@ -93,8 +97,8 @@ export class Game
         this.yearCycles = new YearCycles()
         this.seasons = new Seasons()
         this.inputs = new Inputs([], [ 'intro' ])
-        this.alignment.start()
         this.audio = new Audio()
+        this.alignment.start()
         this.notifications = new Notifications()
         this.rayCursor = new RayCursor()
         this.viewport = new Viewport(this.domElement)
@@ -113,7 +117,6 @@ export class Game
 
         const cb = `?cb=${__STATIC_VERSION__}` // From vite.config.js
         this.resources = await this.resourcesLoader.load([
-            [ 'soundTexture',               `intro/sound.${compressedTextureExtension}${cb}`,               compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.repeat.x = 0.5; } ],
             [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
 
         ])
@@ -122,6 +125,7 @@ export class Game
         this.view = new View()
         this.rendering.setPostprocessing()
         this.rendering.start()
+        this.audio.start()
         this.reveal = new Reveal()
         this.noises = new Noises()
         this.weather = new Weather()
@@ -133,10 +137,23 @@ export class Game
         this.materials = new Materials()
         this.objects = new Objects()
         this.explosions = new Explosions()
+        this.preparation = new Preparation()
         this.world = new World()
 
         // Load and init RAPIER
         const rapierPromise = import('@dimforge/rapier3d')
+
+        // Shape of the islands (see scripts/ground.js). Computed here if it can't be loaded
+        const groundPromise = Promise.race([
+            import('virtual:ground').then(module => module.default).catch(() => null),
+            new Promise(resolve => setTimeout(resolve, 8000, null))
+        ])
+
+        const updateProgress = (progress) =>
+        {
+            this.world.intro.updateProgress(progress)
+            this.loadingHelp.progress()
+        }
 
         // Load rest of resources
         const resourcesPromise = this.resourcesLoader.load(
@@ -157,14 +174,17 @@ export class Game
             ],
             (toLoad, total) =>
             {
-                this.world.intro.updateProgress((1 - toLoad / total) * 0.6)
+                updateProgress((1 - toLoad / total) * 0.3)
             }
         )
 
         // Texts drawn in the world need the font, Vietnamese characters included
-        const fontPromise = document.fonts.load('700 64px "Charm"', 'Đường Cảnh Giới').catch(() => {})
+        const fontPromise = Promise.race([
+            document.fonts.load('700 64px "Charm"', 'Đường Cảnh Giới').catch(() => {}),
+            new Promise(resolve => setTimeout(resolve, 8000))
+        ])
 
-        const [ newResources, RAPIER ] = await Promise.all([ resourcesPromise, rapierPromise, fontPromise ])
+        const [ newResources, RAPIER, ground ] = await Promise.all([ resourcesPromise, rapierPromise, groundPromise, fontPromise ])
         this.RAPIER = RAPIER
         this.resources = { ...newResources, ...this.resources }
 
@@ -187,7 +207,7 @@ export class Game
             this.scene.children = children
         }
 
-        this.terrain = new Terrain()
+        this.terrain = new Terrain(ground)
         await this.nextFrame()
         this.physics = new Physics()
         this.wireframe = new PhysicsWireframe()
@@ -206,19 +226,23 @@ export class Game
         await this.nextFrame()
         this.scrolls = new Scrolls()
         this.cultivation = new Cultivation()
-        this.tribulation = new Tribulation()
+        this.preparation.collect('effects', () => { this.tribulation = new Tribulation() })
         this.comic = new Comic()
         // this.monitoring = new Monitoring()
-        await this.world.build((progress) => { this.world.intro.updateProgress(0.6 + progress * 0.1) })
+        await this.world.build((progress) => { updateProgress(0.35 + progress * 0.25) })
         this.overlay = new Overlay()
 
         await this.nextFrame()
-        await this.rendering.precompile((progress) => { this.world.intro.updateProgress(0.7 + progress * 0.3) })
-        this.ticker.loading = null
+        await this.preparation.prepareStart((progress) => { updateProgress(0.6 + progress * 0.36) })
 
-        this.ticker.wait(3, () =>
+        // The whole game runs behind the ring for a few frames, then the ring closes
+        this.ticker.loading = null
+        this.ticker.wait(6, () => { updateProgress(1) })
+        this.ticker.wait(20, () =>
         {
+            this.loadingHelp.end()
             this.reveal.updateStep(0)
+            this.preparation.prepareRest()
         })
 
         // Debug achievement
@@ -234,7 +258,11 @@ export class Game
         if(document.hidden)
             return Promise.resolve()
 
-        return new Promise(resolve => requestAnimationFrame(() => { setTimeout(resolve) }))
+        return new Promise(resolve =>
+        {
+            requestAnimationFrame(() => { setTimeout(resolve) })
+            setTimeout(resolve, 500) // No more frames if the page gets hidden in the meantime
+        })
     }
 
     reset()

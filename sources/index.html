@@ -36,8 +36,6 @@
     <meta name="apple-mobile-web-app-title" content="Niar's" />
     <link rel="manifest" href="/favicons/site.webmanifest" />
 
-    <link rel="preload" href="/intro/sound.ktx" as="fetch" crossorigin>
-    <link rel="preload" href="/palette.ktx" as="fetch" crossorigin>
 </head>
 <body>
 
@@ -73,6 +71,18 @@
         <button class="js-touch-boost touch-boost" aria-label="Giữ để bay nhanh">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M12 5l7 7-7 7"/></svg>
         </button>
+
+        <!-- Loading ring stuck -->
+        <div class="js-loading-help loading-help" role="alert" hidden>
+            <p>Trang tải lâu hơn bình thường, có thể mạng đang chậm.</p>
+            <button class="js-reload reload">Tải lại trang</button>
+        </div>
+
+        <!-- Waiting for an island after a teleportation -->
+        <div class="js-travel travel" role="status" hidden>
+            <span class="ring" aria-hidden="true"></span>
+            <span class="js-text text"></span>
+        </div>
 
         <!-- Phones held upright -->
         <div class="js-rotate-screen rotate-screen" role="alert">
@@ -110,6 +120,16 @@
             <div class="button-inner">
                 <div class="icon-container">
                     <svg class="alignment-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6"/><path d="M12 1.4a10.6 10.6 0 0 1 0 21.2 5.3 5.3 0 0 1 0-10.6 5.3 5.3 0 0 0 0-10.6z"/><circle class="light" cx="12" cy="17.3" r="1.7"/><circle class="dark" cx="12" cy="6.7" r="1.7"/></svg>
+                </div>
+            </div>
+        </button>
+
+        <!-- Sound, only once everything is loaded -->
+        <button class="js-audio-toggle map-trigger audio-trigger" aria-label="Bật hoặc tắt âm thanh">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <img class="audio-on" src="ui/audio/audioOn.svg" alt="">
+                    <img class="audio-off" src="ui/audio/audioOff.svg" alt="">
                 </div>
             </div>
         </button>
@@ -233,7 +253,7 @@
                                 <div class="title">Tùy chỉnh</div>
                                 <table class="options">
                                     <tbody>
-                                        <tr>
+                                        <tr class="audio-row">
                                             <td>
                                                 Âm thanh
                                             </td>

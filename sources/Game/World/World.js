@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import { Game } from '../Game.js'
 import islets from '../../data/islets.js'
 import { Floor } from './Floor.js'
@@ -55,7 +55,7 @@ export class World
     // One piece at each frame
     async build(onProgress)
     {
-        const { resources, seasons, server } = this.game
+        const { preparation, resources, seasons, server } = this.game
 
         const pieces = [
             () => { this.keepOnLand() },
@@ -79,9 +79,9 @@ export class World
             () => { this.builder = new Builder() },
             () => { this.islandProps = new IslandProps(this.builder); return this.islandProps.steps },
             () => { this.socialLinks = new SocialLinks(this.builder) },
-            () => { this.ambience = new Ambience(this.builder) },
+            () => { preparation.collect('ambience', () => { this.ambience = new Ambience(this.builder) }) },
             () => { this.festivals = new Festivals(this.builder) },
-            () => { if(server.enabled) this.whispers = new Whispers() },
+            () => { if(server.enabled) preparation.collect('whispers', () => { this.whispers = new Whispers() }) },
         ]
 
         for(let i = 0; i < pieces.length; i++)

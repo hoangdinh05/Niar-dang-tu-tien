@@ -362,7 +362,9 @@ export class Player
 
     respawn(respawnName = null, callback = null)
     {
-        this.game.overlay.show(() =>
+        const id = this.respawnId = (this.respawnId ?? 0) + 1
+
+        this.game.overlay.show(async () =>
         {
             if(typeof callback === 'function')
                 callback()
@@ -377,7 +379,13 @@ export class Player
             )
             
             this.state = Player.STATE_DEFAULT
-            this.game.overlay.hide()
+
+            // Behind the cover until the island is ready
+            await this.game.overlay.waitFor(respawn.name)
+
+            // Teleported again in the meantime
+            if(id === this.respawnId)
+                this.game.overlay.hide()
         })
     }
 

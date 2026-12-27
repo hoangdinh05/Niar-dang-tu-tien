@@ -6,6 +6,10 @@
         justify-content flex-start
         align-items center
 
+    // Nothing to turn off before the sounds are ready
+    html:not(.is-audio-ready) & .audio-row
+        display none
+
     table
         border-spacing 0 10px
 

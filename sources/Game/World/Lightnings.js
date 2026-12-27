@@ -3,7 +3,7 @@ import { Game } from '../Game.js'
 import { attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, color, cross, float, floor, Fn, instancedArray, luminance, min, mix, modelWorldMatrix, mul, positionGeometry, positionWorld, remapClamp, step, uniform, varying, vec3, vec4, vertexIndex } from 'three/tsl'
 import { LineGeometry } from '../Geometries/LineGeometry.js'
 import gsap from 'gsap'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import { remapClamp as mathRemapClamp } from '../utilities/maths.js'
 
 const rng = alea('lightning')

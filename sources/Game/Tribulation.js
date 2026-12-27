@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, positionLocal, smoothstep, texture, uniform, uv, vec4 } from 'three/tsl'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import gsap from 'gsap'
 import { Game } from './Game.js'
 import { createFormationTexture } from './Geometries/FormationTexture.js'
@@ -132,6 +132,7 @@ export class Tribulation
             return
 
         this.state = Tribulation.RUNNING
+        this.game.preparation.release('effects') // The marks have to be visible
         this.trial = cultivation.stage.trial
         this.time = 0
         this.lastHit = - Infinity

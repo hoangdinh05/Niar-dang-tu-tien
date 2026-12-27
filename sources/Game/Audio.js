@@ -4,14 +4,20 @@ import { Game } from './Game.js'
 import { remap, remapClamp, clamp } from './utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from './Events.js'
+import songs from '../data/songs.js'
 
+/**
+ * Silent until everything else is loaded: the sounds come last (see Preparation.js), then the music fades in and the button appears
+ */
 export class Audio
 {
     constructor()
     {
         this.game = Game.getInstance()
 
-        this.initiated = false
+        this.ready = false
+        this.fadeDuration = 4
+        this.loadTimeout = 30 * 1000
         this.groups = new Map()
         this.events = new Events()
 
@@ -23,22 +29,94 @@ export class Audio
         }, 14)
     }
 
-    init()
+    // Starting the sound of the browser takes a while: hidden by the loading ring. It only wakes up with the first touch of the visitor
+    start()
     {
-        this.initiated = true
+        this.silence = new Howl({ src: [ 'silence.mp3' ], preload: false })
+    }
 
-        this.setPlaylist()
+    // The files, a few at a time. The ones which fail are skipped
+    async load()
+    {
         this.setAmbiants()
         this.setOneOffs()
 
-        // Play all autoplays that didn't start because not initated
-        this.groups.forEach((group, name) =>
+        const loadNext = async () =>
+        {
+            const item = [ ...this.groups.values() ].flatMap(group => group.items).find(item => !item.requested)
+            if(!item)
+                return
+
+            await this.loadItem(item)
+            await this.game.nextFrame()
+            await loadNext()
+        }
+
+        await Promise.all([ loadNext(), loadNext(), loadNext() ])
+
+        this.setPlaylist()
+
+        // No need for the music while it is off
+        if(!this.mute.active)
+            await this.playlist.load()
+
+        this.ready = true
+
+        for(const group of this.groups.values())
         {
             for(const item of group.items)
             {
-                if(item.autoplay && !item.playing)
+                if(item.autoplay)
                     item.play()
             }
+        }
+
+        // Everything fades in
+        const master = { volume: 0 }
+        Howler.volume(0)
+        this.updateSilence()
+        gsap.to(master, { volume: 1, duration: this.fadeDuration, ease: 'power1.in', onUpdate: () => { Howler.volume(master.volume) } })
+
+        document.documentElement.classList.add('is-audio-ready')
+        this.events.trigger('ready')
+    }
+
+    // Resolves to null if the file can't be loaded
+    loadHowl(options)
+    {
+        return new Promise((resolve) =>
+        {
+            const fail = () =>
+            {
+                clearTimeout(timeout)
+                console.warn(`Audio > Couldn't load file ${options.src[0]}`)
+                howl.unload()
+                resolve(null)
+            }
+
+            const timeout = setTimeout(() => { fail() }, this.loadTimeout)
+            const howl = new Howl({
+                ...options,
+                preload: false,
+                onload: () =>
+                {
+                    clearTimeout(timeout)
+                    resolve(howl)
+                },
+                onloaderror: () => { fail() }
+            })
+            howl.load()
+        })
+    }
+
+    async loadItem(item)
+    {
+        item.requested = true
+        item.howl = await this.loadHowl({
+            src: [ item.path ],
+            pool: 2,
+            loop: item.loop,
+            volume: item.volume,
         })
     }
 
@@ -72,22 +150,9 @@ export class Audio
         }
 
         const item = {}
-        item.howl = new Howl({
-            src: [ options.path ],
-            pool: 2,
-            autoplay: (this.initiated && options.autoplay) ?? false,
-            loop: options.loop ?? false,
-            volume: options.volume ?? 0.5,
-            preload: options.preload ?? true,
-            onloaderror: () =>
-            {
-                console.error(`Audio > Load error > ${options.path}`, options)
-            },
-            onend: () =>
-            {
-                item.playing = false
-            }
-        })
+        item.howl = null // Until it is loaded
+        item.path = options.path
+        item.loop = options.loop ?? false
         item.positions = options.positions ?? null
         if(item.positions !== null && !(item.positions instanceof Array))
             item.positions = [ item.positions ]
@@ -98,24 +163,13 @@ export class Audio
         item.lastPlay = -Infinity
         item.onPlaying = options.onPlaying ?? null
         item.onPlay = options.onPlay ?? null
-        item.loaded = options.preload ?? true
         item.autoplay = options.autoplay ?? false
-        item.playing = (this.initiated && options.autoplay) ?? false
         item.id = group.items.length
 
         item.play = (...parameters) =>
         {
-            if(!this.initiated)
-            {
+            if(!this.ready || !item.howl)
                 return
-            }
-
-            // Load
-            if(!item.loaded)
-            {
-                item.loaded = true
-                item.howl.load()
-            }
 
             // Anti spam
             if(item.antiSpam)
@@ -133,7 +187,6 @@ export class Audio
 
             // Save last play for anti spam
             item.lastPlay = this.game.ticker.elapsed
-            item.playing = true
 
             // Save for group
             group.lastPlayedId = item.id
@@ -141,116 +194,105 @@ export class Audio
 
         group.items.push(item)
 
+        // Added late
+        if(this.ready)
+        {
+            this.loadItem(item).then(() =>
+            {
+                if(item.autoplay)
+                    item.play()
+            })
+        }
+
         return item
     }
 
+    // Songs of data/songs.js, only one in memory at a time
     setPlaylist()
     {
         this.playlist = {}
-        this.playlist.songs = [
-            {
-                path: 'sounds/musics/Sudo.mp3',
-                name: 'Sudo.mp3'
-            },
-            {
-                path: 'sounds/musics/Boy.mp3',
-                name: 'Boy.mp3'
-            },
-            {
-                path: 'sounds/musics/Baguira.mp3',
-                name: 'Baguira.mp3'
-            },
-        ]
-        this.playlist.index = (Math.floor(Date.now() / 1000 / 60 / 3) % this.playlist.songs.length) // Different music every X minutes
-        // this.playlist.index = -1 // Different music every X minutes
-        this.playlist.current = null
-        this.playlist.switching = false
+        this.playlist.songs = import.meta.env.VITE_MUSIC ? songs : []
+        this.playlist.index = Math.floor(Date.now() / 1000 / 60 / 3) % Math.max(1, songs.length) // Different music every X minutes
+        this.playlist.howl = null
+        this.playlist.soundId = null
+        this.playlist.loading = null
+        this.playlist.started = false
 
-        for(const song of this.playlist.songs)
+        const loadSong = async () =>
         {
-            song.loaded = false
-            song.sound = new Howl({
-                src: [ song.path ],
-                pool: 0,
-                autoplay: false,
-                loop: false,
-                preload: false,
-                volume: 0.2,
-                onend: () =>
-                {
-                    this.playlist.next()
-                }
-            })
+            // The ones which fail are skipped
+            for(let i = 0; i < this.playlist.songs.length && !this.playlist.howl; i++)
+            {
+                if(i > 0)
+                    this.playlist.index = (this.playlist.index + 1) % this.playlist.songs.length
+
+                this.playlist.howl = await this.loadHowl({
+                    src: [ `sounds/musics/${encodeURIComponent(this.playlist.songs[this.playlist.index].file)}` ],
+                    pool: 0,
+                    volume: 0.2,
+                    onend: () => { this.playlist.next() }
+                })
+            }
+        }
+
+        this.playlist.load = () =>
+        {
+            this.playlist.loading ??= loadSong().finally(() => { this.playlist.loading = null })
+            return this.playlist.loading
         }
 
         this.playlist.next = () =>
         {
-            if(this.playlist.switching)
-                return
-
-            this.playlist.switching = true
+            this.playlist.howl.unload()
+            this.playlist.howl = null
+            this.playlist.soundId = null
+            this.playlist.index = (this.playlist.index + 1) % this.playlist.songs.length
 
             // Disc change sound
-            this.game.audio.groups.get('discChange').play()
+            this.groups.get('discChange').play()
 
-            // Old one
-            if(this.playlist.current)
+            gsap.delayedCall(3, async () =>
             {
-                this.playlist.current.sound.stop()
-            }
-            
-            gsap.delayedCall(3, () =>
-            {
-                this.playlist.index++
+                await this.playlist.load()
+                this.playlist.update()
 
-                if(this.playlist.index >= this.playlist.songs.length)
-                    this.playlist.index = 0
-
-                // New one
-                this.playlist.current = this.playlist.songs[this.playlist.index]
-
-                if(!this.playlist.current.loaded)
-                {
-                    this.playlist.current.sound.load()
-                }
-
-                this.playlist.current.sound.play()
+                if(!this.playlist.howl)
+                    return
 
                 // Notification
                 const html = /* html */`
                     <div class="top">
-                        <div class="title">Now playing<br /><span class="song-name">${this.playlist.current.name}</span></div>
+                        <div class="title">Đang phát<br /><span class="song-name">${this.playlist.songs[this.playlist.index].name}</span></div>
                         <div class="music-note-icon"></div>
                     </div>
                 `
 
-                this.game.notifications.show(
-                    html,
-                    'song',
-                    5,
-                    // () => {
-                    // }
-                )
-                
-                this.playlist.switching = false
+                this.game.notifications.show(html, 'song', 5)
             })
         }
 
-        this.playlist.play = () =>
+        // Plays or waits, depending on the button and on the tab
+        this.playlist.update = async () =>
         {
-            this.playlist.current = this.playlist.songs[this.playlist.index]
+            const canPlay = () => this.ready && !this.mute.active && this.focused
 
-            if(!this.playlist.current.loaded)
+            // Was off until now
+            if(canPlay() && !this.playlist.started)
+                await this.playlist.load()
+
+            const { howl } = this.playlist
+            if(!howl)
+                return
+
+            if(canPlay())
             {
-                this.playlist.current.sound.load()
+                this.playlist.started = true
+                this.playlist.soundId = howl.play(this.playlist.soundId ?? undefined)
             }
-
-            this.playlist.current.sound.play()
-        }
-
-        if(import.meta.env.VITE_MUSIC)
-        {
-            this.playlist.play()
+            else if(this.playlist.soundId !== null)
+            {
+                howl.pause(this.playlist.soundId)
+            }
         }
     }
 
@@ -621,6 +663,10 @@ export class Audio
 
         this.mute.toggle = () =>
         {
+            // No sound yet
+            if(!this.ready)
+                return
+
             if(this.mute.active)
                 this.mute.deactivate()
             else
@@ -631,9 +677,9 @@ export class Audio
         {
             if(this.mute.active)
                 return
-            
-            Howler.mute(true)
+
             this.mute.active = true
+            this.updateSilence()
             localStorage.setItem('soundToggle', '1')
             document.documentElement.classList.add('is-audio-muted')
             this.events.trigger('muteChange', [ true ])
@@ -643,9 +689,9 @@ export class Audio
         {
             if(!this.mute.active)
                 return
-            
-            Howler.mute(false)
+
             this.mute.active = false
+            this.updateSilence()
             localStorage.setItem('soundToggle', '0')
             document.documentElement.classList.remove('is-audio-muted')
             this.events.trigger('muteChange', [ false ])
@@ -667,34 +713,43 @@ export class Audio
         })
 
         // Tab focus / blur
+        this.focused = true
+
         window.addEventListener('blur', () =>
         {
-            Howler.mute(true)
-
-            if(this.playlist?.current)
-                this.playlist.current.sound.pause()
+            this.focused = false
+            this.updateSilence()
         })
 
         window.addEventListener('focus', () =>
         {
-            if(!this.mute.active)
-            {
-                Howler.mute(false)
-
-                if(this.playlist?.current)
-                    this.playlist.current.sound.play()
-            }
+            this.focused = true
+            this.updateSilence()
         })
+    }
 
+    updateSilence()
+    {
+        if(!this.ready)
+            return
+
+        Howler.mute(this.mute.active || !this.focused)
+        this.playlist.update()
     }
 
     update()
     {
+        if(!this.ready)
+            return
+
         this.globalRate = this.game.time.scale / this.game.time.defaultScale
         this.groups.forEach((group) =>
         {
             for(const item of group.items)
             {
+                if(!item.howl)
+                    continue
+
                 // Apply tick binding
                 if(typeof item.onPlaying === 'function')
                 {

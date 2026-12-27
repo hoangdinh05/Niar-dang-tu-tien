@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, float, hash, instanceIndex, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 import { remapClamp } from '../utilities/maths.js'
@@ -51,6 +51,16 @@ export class Festivals
         {
             this.update()
         }, 10)
+    }
+
+    // The red moon of the demonic path, before it is needed (see Preparation.js)
+    prepare()
+    {
+        if(this.moon)
+            return
+
+        this.setMoon()
+        this.moon.group.visible = false
     }
 
     setSpring()

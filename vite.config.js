@@ -1,10 +1,12 @@
 import 'dotenv/config'
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import restart from 'vite-plugin-restart'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 // Fill the public URL and add analytics only when they are set in .env
 const siteUrl = (process.env.VITE_SITE_URL ?? '').replace(/\/+$/, '')
@@ -48,6 +50,31 @@ const personalize = {
     }
 }
 
+// Shape of the islands, computed again when their data change
+const groundId = '\0virtual:ground'
+const groundSources = [ 'scripts/ground.js', 'sources/Game/Islands.js', 'sources/data/islands.js', 'sources/data/bridges.js' ]
+    .map((path) => fileURLToPath(new URL(path, import.meta.url)))
+
+const ground = {
+    name: 'ground',
+    resolveId(id)
+    {
+        if(id === 'virtual:ground')
+            return groundId
+    },
+    async load(id)
+    {
+        if(id !== groundId)
+            return
+
+        for(const path of groundSources)
+            this.addWatchFile(path)
+
+        const { stdout } = await promisify(execFile)(process.execPath, [ groundSources[0] ], { maxBuffer: 1024 * 1024 * 8 })
+        return `export default '${stdout}'`
+    }
+}
+
 export default {
     root: 'sources/', // Sources files (typically where index.html is)
     envDir: '../',  // Directory where the env file is located
@@ -70,8 +97,8 @@ export default {
     [
         wasm(),
         restart({ restart: [ '../static/**', ] }), // Restart server on static file change
-        nodePolyfills(),
         personalize,
+        ground,
         // basicSsl()
     ]
 }

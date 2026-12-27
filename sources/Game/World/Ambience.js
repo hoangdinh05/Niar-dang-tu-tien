@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, float, Fn, hash, instanceIndex, mix, positionGeometry, positionLocal, sin, smoothstep, step, texture, uv, vec2, vec3 } from 'three/tsl'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import { Game } from '../Game.js'
 import islets from '../../data/islets.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'

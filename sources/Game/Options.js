@@ -15,9 +15,11 @@ export class Options
 
     setSound()
     {
-        const element = this.element.querySelector('.js-audio-toggle')
+        // In the options and on the screen, both hidden until the sounds are ready (see Audio.js)
+        const elements = this.game.domElement.querySelectorAll('.js-audio-toggle')
 
-        element.addEventListener('click', this.game.audio.mute.toggle)
+        for(const element of elements)
+            element.addEventListener('click', this.game.audio.mute.toggle)
     }
 
     setSeason()

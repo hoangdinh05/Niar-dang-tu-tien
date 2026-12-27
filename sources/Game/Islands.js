@@ -9,7 +9,8 @@ import { bridges as bridgesData, steppingIslands } from '../data/bridges.js'
  */
 export class Islands
 {
-    constructor(size)
+    // "ground": the texture already computed (see scripts/ground.js), otherwise it takes about half a second
+    constructor(size, ground = null)
     {
         this.size = size
         this.items = islandsData
@@ -20,6 +21,7 @@ export class Islands
         this.bridgeShoreWidth = 2
 
         this.setBridges()
+        this.data = this.readData(ground) ?? this.computeData()
         this.setTexture()
     }
 
@@ -169,7 +171,28 @@ export class Islands
         return this.getShoreDistance(position.x, position.z) > margin
     }
 
-    setTexture()
+    readData(ground)
+    {
+        const count = this.resolution ** 2
+        const planes = ground ? atob(ground) : ''
+
+        if(planes.length !== count * 3)
+            return null
+
+        const data = new Uint8Array(count * 4)
+
+        for(let i = 0; i < count; i++)
+        {
+            data[i * 4    ] = planes.charCodeAt(i)
+            data[i * 4 + 1] = planes.charCodeAt(count + i)
+            data[i * 4 + 2] = planes.charCodeAt(count * 2 + i)
+            data[i * 4 + 3] = 255
+        }
+
+        return data
+    }
+
+    computeData()
     {
         const data = new Uint8Array(this.resolution * this.resolution * 4)
 
@@ -193,8 +216,12 @@ export class Islands
             }
         }
 
-        this.data = data
-        this.texture = new THREE.DataTexture(data, this.resolution, this.resolution, THREE.RGBAFormat, THREE.UnsignedByteType)
+        return data
+    }
+
+    setTexture()
+    {
+        this.texture = new THREE.DataTexture(this.data, this.resolution, this.resolution, THREE.RGBAFormat, THREE.UnsignedByteType)
         this.texture.minFilter = THREE.LinearFilter
         this.texture.magFilter = THREE.LinearFilter
         this.texture.needsUpdate = true

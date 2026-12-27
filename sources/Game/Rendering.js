@@ -3,7 +3,6 @@ import { pass, mrt, output, emissive, renderOutput, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { Game } from './Game.js'
 import { cheapDOF } from './Passes/cheapDOF.js'
-import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class Rendering
 {
@@ -64,6 +63,7 @@ export class Rendering
 
         if(location.hash.match(/inspector/i))
         {
+            const { Inspector } = await import('three/addons/inspector/Inspector.js')
             this.renderer.inspector = new Inspector()
         }
 
@@ -172,72 +172,64 @@ export class Rendering
         this.renderer.setPixelRatio(this.game.viewport.pixelRatio)
     }
 
-    // Prepare the shaders and the textures, a bit at each frame.
-    // Otherwise the page freezes each time something is seen for the first time
-    async precompile(onProgress)
+    // Draws of the scene are nested in the one of the final image: the renderer keeps what it prepares by level of nesting
+    nest(callback)
     {
-        // What the camera sees right now
-        await this.compile(onProgress)
+        const { renderer } = this
 
-        // Then the rest of the world, while the visitor reads the intro
-        this.game.ticker.wait(2, () =>
-        {
-            const invisibles = []
-            const culled = []
+        renderer.setRenderTarget(this.scenePass.renderTarget)
+        renderer.setMRT(this.scenePass.getMRT())
+        renderer._callDepth++
 
-            this.game.scene.traverse((child) =>
-            {
-                if(child.visible === false && typeof child.userData.preventPreRender === 'undefined')
-                {
-                    child.visible = true
-                    invisibles.push(child)
-                }
-
-                if(child.frustumCulled)
-                {
-                    child.frustumCulled = false
-                    culled.push(child)
-                }
-            })
-
-            // The list of objects is made right now, the work is done later
-            this.compile()
-
-            for(const child of invisibles)
-                child.visible = false
-
-            for(const child of culled)
-                child.frustumCulled = true
-        })
-    }
-
-    async compile(onProgress = () => {})
-    {
-        this.renderer.setRenderTarget(this.scenePass.renderTarget)
-        this.renderer.setMRT(this.scenePass.getMRT())
-
-        // Never blocks the visitor: what is missing will be prepared when needed
         try
         {
-            await Promise.race([
-                this.renderer.compileAsync(this.game.scene, this.game.view.camera, null, (event) => { onProgress(event.loaded / event.total) }),
-                new Promise(resolve => setTimeout(resolve, 15000))
-            ])
+            return callback()
         }
-        catch(error)
+        finally
         {
-            console.warn('Precompilation failed', error)
+            renderer._callDepth--
         }
+    }
+
+    // Prepare the shaders of the scene, a bit at each frame (see Preparation.js)
+    compile(onProgress = () => {})
+    {
+        return this.nest(() => this.renderer.compileAsync(this.game.scene, this.game.view.camera, null, (event) => { onProgress(event.loaded / event.total) }))
+    }
+
+    // Draw the scene without displaying it (see Preparation.js)
+    renderOffscreen()
+    {
+        const { nodeFrame } = this.renderer._nodes
+
+        // Shadows are only drawn once per frame: they are needed here, and again for the displayed image
+        nodeFrame.update()
+        this.nest(() => { this.renderer.render(this.game.scene, this.game.view.camera) })
+        nodeFrame.update()
+
+        this.renderer.setRenderTarget(null)
+        this.renderer.setMRT(null)
     }
 
     async render()
     {
+        // Behind the cover of a teleportation (see Overlay.js)
+        if(this.paused)
+            return
+
         // The precompilation leaves its own target between two frames
         this.renderer.setRenderTarget(null)
         this.renderer.setMRT(null)
 
         // this.renderer.render(this.game.scene, this.game.view.camera)
+        const { scene, preparation } = this.game
+        const { children } = scene
+
+        if(preparation?.waiting.size)
+            scene.children = children.filter(child => !preparation.waiting.has(child))
+
         this.postProcessing.render()
+        scene.children = children
 
         if(this.stats)
             this.stats.update()

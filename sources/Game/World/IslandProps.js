@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, hash, instancedArray, instanceIndex, mix, sin, texture, uv, vec3, vec4 } from 'three/tsl'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 import { Game } from '../Game.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { SpiritOrbs } from './SpiritOrbs.js'
@@ -23,14 +23,15 @@ export class IslandProps
         this.currentIsland = null
         this.readable = [] // Points where nothing should hide what is behind
 
-        // Too long for a single frame (see World.js)
+        // Too long for a single frame (see World.js). The islands further away are only ready later (see Preparation.js)
+        const { preparation } = this.game
         this.steps = [
             () => { this.setGate() },
             () => { this.setLobby() },
-            () => { this.setPavilion() },
-            () => { this.setCareer() },
-            () => { this.setFurnace() },
-            () => { this.setBoard() },
+            () => { preparation.collect('projects', () => { this.setPavilion() }) },
+            () => { preparation.collect('career', () => { this.setCareer() }) },
+            () => { preparation.collect('lab', () => { this.setFurnace() }) },
+            () => { preparation.collect('achievements', () => { this.setBoard() }) },
             () => { this.setFormation() },
             () => { this.setBridges() },
             () => { this.setLanterns() },

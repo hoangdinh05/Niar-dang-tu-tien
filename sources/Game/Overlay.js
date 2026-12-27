@@ -123,6 +123,29 @@ export class Overlay
         } })
     }
 
+    // Loading ring on the cover, only if there is really something to wait for
+    async waitFor(name)
+    {
+        const { preparation, terrain } = this.game
+
+        if(preparation.isReady(name))
+            return
+
+        const element = this.game.domElement.querySelector('.js-travel')
+        element.querySelector('.js-text').textContent = `Đang tới ${terrain.islands.items.find(island => island.name === name).label}…`
+        element.hidden = false
+
+        // Nothing moves on the cover: all the time goes to the preparation
+        await this.game.nextFrame()
+        await this.game.nextFrame()
+        this.game.rendering.paused = true
+
+        await preparation.waitFor(name)
+
+        this.game.rendering.paused = false
+        element.hidden = true
+    }
+
     hide(callback)
     {
         this.inverted.value = 1

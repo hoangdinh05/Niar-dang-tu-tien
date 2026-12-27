@@ -1,6 +1,9 @@
 // Buildings face the camera, slightly turned toward the starting island
 const front = [ 0.584, 0.812 ]
 
+// Side of the square with everything in it
+export const terrainSize = 192
+
 /**
  * Islands of the archipelago (rough map). Everything else is generated from this list:
  * ground height, grass, paths, respawns, map locations and the image of the map. The bridges are in bridges.js

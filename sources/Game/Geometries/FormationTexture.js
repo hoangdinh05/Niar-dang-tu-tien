@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 
 const TAU = Math.PI * 2
 

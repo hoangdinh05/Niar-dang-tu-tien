@@ -1,0 +1,101 @@
+/**
+ * What is displayed when something is not ready: stuck loading ring (see LoadingHelp.js), island after a teleportation (see Overlay.js)
+ */
+.loading-help
+.travel
+    position absolute
+    left 50%
+    transform translateX(-50%)
+    color #ffffff
+    text-align center
+
+    &[hidden]
+        display none
+
+.loading-help
+    bottom 32px
+    width max-content
+    max-width calc(100vw - 32px)
+    box-sizing border-box
+    padding 14px 20px 16px 20px
+    background linear-gradient(var(--panel-light), var(--panel-dark))
+    box-shadow inset 0 0 0 1px var(--accent-mid)
+    z-index 20
+
+    p
+        margin 0 0 12px 0
+        font-size 15px
+        line-height 1.4em
+
+    .reload
+        padding 9px 22px
+        color #3d2300
+        font-size 15px
+        font-weight 700
+        background linear-gradient(#ffe9a8, #f2b83d)
+
+.travel
+    display flex
+    flex-direction column
+    align-items center
+    gap 18px
+    top 50%
+    transform translate(-50%, -50%)
+    font-family 'Charm'
+    font-size 30px
+    line-height 1.3em
+    white-space nowrap
+    pointer-events none
+    z-index 8
+    animation travel-appear 0.3s both
+
+    @media only screen and (max-height 520px)
+        font-size 24px
+
+    .ring
+        width 46px
+        height 46px
+        box-sizing border-box
+        border 3px solid #6ff0cd33
+        border-top-color var(--accent)
+        border-radius 50%
+        animation travel-turn 0.9s linear infinite
+
+@keyframes travel-appear
+    from
+        opacity 0
+
+@keyframes travel-turn
+    to
+        transform rotate(360deg)
+
+/**
+ * Sound button, with the ones of map.styl
+ */
+.audio-trigger
+    top 170px
+
+    html:not(.is-audio-ready) &
+        display none
+
+    html.is-audio-ready &
+        animation audio-appear 0.6s ease-out both
+
+    img
+        width 24px
+        height 24px
+
+    .audio-off
+        display none
+
+    html.is-audio-muted &
+        .audio-on
+            display none
+
+        .audio-off
+            display block
+
+@keyframes audio-appear
+    from
+        opacity 0
+        transform translateX(100%)

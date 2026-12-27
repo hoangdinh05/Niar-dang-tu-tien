@@ -1,18 +1,19 @@
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 import { Islands } from './Islands.js'
+import { terrainSize } from '../data/islands.js'
 import MeshGridMaterial, { MeshGridMaterialLine } from './Materials/MeshGridMaterial.js'
 import { color, Fn, mix, round, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl'
 
 export class Terrain
 {
-    constructor()
+    constructor(ground)
     {
         this.game = Game.getInstance()
 
         this.subdivision = 128
-        this.size = 192
-        this.islands = new Islands(this.size)
+        this.size = terrainSize
+        this.islands = new Islands(this.size, ground)
 
         if(this.game.debug.active)
         {

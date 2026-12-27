@@ -32,6 +32,13 @@ export class Alignment
         })
         this.updateElement()
 
+        this.sound = this.game.audio.register({
+            path: 'sounds/reveal/reveal-1.mp3',
+            autoplay: false,
+            loop: false,
+            volume: 0.5
+        })
+
         this.game.inputs.addActions([
             { name: 'alignment', categories: [ 'wandering' ], keys: [ 'Keyboard.KeyY' ] },
         ])
@@ -58,7 +65,7 @@ export class Alignment
             return
 
         this.set(!this.isDemonic)
-        this.game.reveal.sound.play()
+        this.sound.play()
 
         if(this.isDemonic)
             this.game.comic.splash({ title: 'Tà Đạo', text: 'Trời đổi sắc, trăng hóa đỏ', color: '#ff3d55' })

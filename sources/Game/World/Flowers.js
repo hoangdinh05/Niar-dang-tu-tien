@@ -4,7 +4,7 @@ import { attribute, color, float, Fn, instance, instancedBufferAttribute, instan
 import { remap, smoothstep } from '../utilities/maths.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
-import { alea } from 'seedrandom'
+import alea from 'seedrandom/lib/alea.js'
 
 const rng = new alea('flowers')
 
