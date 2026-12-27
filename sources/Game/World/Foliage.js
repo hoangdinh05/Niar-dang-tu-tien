@@ -200,7 +200,7 @@ export class Foliage
         this.game.scene.add(this.mesh)
 
         this.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.mesh.count * 16), 16)
-        this.instanceMatrix.setUsage(THREE.StaticDrawUsage)
+        this.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 
         let i = 0
         for(const matrix of this.transformMatrices)
@@ -208,6 +208,11 @@ export class Foliage
             matrix.toArray(this.instanceMatrix.array, i * 16)
             i++
         }
+    }
+
+    setMatrixAt(index, matrix)
+    {
+        matrix.toArray(this.instanceMatrix.array, index * 16)
     }
 
     update()

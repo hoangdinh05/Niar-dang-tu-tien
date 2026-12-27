@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, hash, instancedArray, instanceIndex, mix, sin, texture, uv, vec3, vec4 } from 'three/tsl'
 import alea from 'seedrandom/lib/alea.js'
+import { Rocks } from './Rocks.js'
 import { Game } from '../Game.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { SpiritOrbs } from './SpiritOrbs.js'
@@ -786,39 +787,17 @@ export class IslandProps
 
     setRocks()
     {
-        // In the clouds, to feel the speed and dodge
+        // In the clouds, to feel the speed and break
         const rocks = [
             [ 27, 12, 1.7 ], [ 12, 25, 2.2 ], [ 10, 0, 1.6 ], [ - 4, 12, 1.9 ], [ - 5, - 14, 2.1 ], [ - 18, 0, 1.5 ], [ 3, 7, 0.9 ],
             [ 34, - 4, 2.2 ], [ 51, - 2, 1.6 ], [ 2, 50, 1.8 ], [ - 6, 33, 1.5 ], [ 22, - 48, 1.9 ], [ - 14, - 56, 1.6 ],
             [ - 57, - 15, 1.8 ], [ - 58, 24, 2 ], [ 16, - 22, 1.4 ],
         ]
 
-        for(const [ x, z, radius ] of rocks)
-        {
-            // Neither on the islands nor against the bridges
-            if(this.game.terrain.islands.getShoreDistance(x, z) > - radius - 3)
-                continue
+        // Neither on the islands nor against the bridges
+        const positions = rocks.filter(([ x, z, radius ]) => this.game.terrain.islands.getShoreDistance(x, z) <= - radius - 3)
 
-            const geometry = new THREE.DodecahedronGeometry(radius, 0)
-            const mesh = new THREE.Mesh(geometry, this.materials.rock)
-            mesh.scale.y = 1.5
-
-            const group = new THREE.Group()
-            group.add(mesh)
-
-            this.game.objects.add(
-                {
-                    model: group,
-                    updateMaterials: false,
-                },
-                {
-                    type: 'fixed',
-                    position: new THREE.Vector3(x, this.game.water.surfaceElevation, z),
-                    rotation: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.rng() * Math.PI * 2),
-                    colliders: [ { shape: 'cylinder', parameters: [ radius * 1.3, radius * 0.85 ], category: 'object' } ],
-                }
-            )
-        }
+        this.rocks = new Rocks(positions, this.materials.rock, this.rng)
     }
 
     update()

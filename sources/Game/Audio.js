@@ -597,6 +597,33 @@ export class Audio
             }
         }
 
+        // Trees
+        {
+            const trees = [
+                [ 'treeCut', 'sounds/swoosh/Swoosh 02.mp3', 0.5, 1.5 ],
+                [ 'treeFall', 'sounds/hits/defaults/Impact Soft 01.mp3', 0.8, 0.8 ],
+                [ 'treeFall', 'sounds/hits/defaults/Impact Soft 02.mp3', 0.8, 0.8 ],
+                [ 'treeFall', 'sounds/hits/defaults/Impact Soft 03.mp3', 0.8, 0.8 ],
+            ]
+
+            for(const [ group, path, volume, rate ] of trees)
+            {
+                this.register({
+                    group,
+                    path,
+                    volume,
+                    antiSpam: 0.1,
+                    positions: new THREE.Vector3(),
+                    distanceFade: 25,
+                    onPlay: (item, position) =>
+                    {
+                        item.positions[0].copy(position)
+                        item.rate = rate * (0.9 + Math.random() * 0.2)
+                    }
+                })
+            }
+        }
+
         // Hits bricks
         {
             const paths = [
