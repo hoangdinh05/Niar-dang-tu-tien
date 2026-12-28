@@ -4,6 +4,8 @@ import { atan, float, Fn, PI, PI2, positionGeometry, rotateUV, texture, uniform,
 import gsap from 'gsap'
 import { Inputs } from '../Inputs/Inputs.js'
 import { createFormationTexture } from '../Geometries/FormationTexture.js'
+import { LoadingRing } from '../LoadingRing/LoadingRing.js'
+import { RingMotion } from '../LoadingRing/RingMotion.js'
 
 export class Intro
 {
@@ -13,16 +15,55 @@ export class Intro
 
         const respawn = this.game.respawns.getDefault()
         this.center = respawn.position.clone()
+        this.radii = { line: 3.48, lineWidth: 0.04, core: 3.5, band: 4.5 }
+        this.motion = new RingMotion()
+        this.motionTime = performance.now()
 
         this.placeLabel = this.placeLabel.bind(this)
 
         this.setCircle()
         this.setFormation()
         this.setLabel()
+        this.setLoadingRing()
 
         this.update = this.update.bind(this)
         this.game.ticker.events.on('tick', this.update, 8)
         this.game.viewport.events.on('change', this.placeLabel)
+    }
+
+    // Smooth version of the circle and of the formation, until the end of the loading
+    setLoadingRing()
+    {
+        this.loadingRing = null
+
+        if(!LoadingRing.isSupported())
+            return
+
+        const { mesh } = this.circle
+        const { core, band } = this.formation
+        const setMeshes = (visible) => { mesh.visible = core.visible = band.visible = visible }
+
+        try
+        {
+            this.loadingRing = new LoadingRing(
+                this,
+                () =>
+                {
+                    this.loadingRing.start(this.motion.value, this.motion.time)
+                    setMeshes(false)
+                },
+                () =>
+                {
+                    this.loadingRing = null
+                    setMeshes(true)
+                }
+            )
+        }
+        catch(error)
+        {
+            console.warn('LoadingRing > Not supported', error)
+            document.querySelector('.loading-ring')?.remove()
+        }
     }
 
     setLabel()
@@ -73,13 +114,11 @@ export class Intro
     {
         this.circle = {}
         
-        const radius = 3.5
-        const thickness = 0.04
-        this.circle.progress = 0
+        const { line, lineWidth } = this.radii
         this.circle.smoothedProgress = uniform(0)
 
         // Geometry
-        const geometry = new THREE.RingGeometry(radius - thickness, radius, 128, 1)
+        const geometry = new THREE.RingGeometry(line - lineWidth * 0.5, line + lineWidth * 0.5, 128, 1)
 
         // Material
         const material = new THREE.MeshBasicNodeMaterial()
@@ -139,8 +178,8 @@ export class Intro
     // Formation (trận pháp) drawn while loading. The runes stay around the rider until the start
     setFormation()
     {
-        this.formation = { strength: uniform(1) }
-        const time = this.game.ticker.elapsedScaledUniform
+        this.formation = { strength: uniform(1), time: uniform(0) }
+        const { time } = this.formation
 
         const create = (type, radius, speed, intensity) =>
         {
@@ -166,8 +205,8 @@ export class Intro
             return mesh
         }
 
-        this.formation.core = create('core', 3.5, 0.12, 0.16)
-        this.formation.band = create('band', 4.5, - 0.07, 0.13)
+        this.formation.core = create('core', this.radii.core, 0.12, 0.16)
+        this.formation.band = create('band', this.radii.band, - 0.07, 0.13)
     }
 
     setText()
@@ -297,12 +336,48 @@ export class Intro
 
     updateProgress(progress)
     {
-        this.circle.progress = progress
+        this.motion.progress = progress
+        this.loadingRing?.setProgress(progress)
+    }
+
+    // The loading is over: resolved once the circle is closed
+    async complete()
+    {
+        const pause = duration => new Promise(resolve => setTimeout(resolve, duration))
+
+        this.updateProgress(1)
+
+        if(this.loadingRing?.ready)
+        {
+            const time = await Promise.race([ this.loadingRing.finished, pause(2500) ])
+            this.motion.time = time ?? this.motion.time
+        }
+        else
+        {
+            const start = performance.now()
+            while(!this.motion.finished && performance.now() - start < 2500)
+                await pause(30)
+        }
+
+        // Same image below before the other one fades
+        this.motion.value = 1
+        this.circle.mesh.visible = this.formation.core.visible = this.formation.band.visible = true
+        await new Promise(resolve => { this.game.ticker.wait(1, resolve) })
+
+        this.loadingRing?.hide()
+        this.loadingRing = null
     }
 
     update()
     {
-        this.circle.smoothedProgress.value += (this.circle.progress - this.circle.smoothedProgress.value) * this.game.ticker.delta * 10
+        // Real duration, the frames are long during the loading
+        const now = performance.now()
+        this.motion.update(Math.min(0.1, (now - this.motionTime) / 1000))
+        this.motionTime = now
+
+        this.circle.smoothedProgress.value = this.motion.value
+        this.formation.time.value = this.motion.time
+        this.loadingRing?.update()
     }
 
     destroy()

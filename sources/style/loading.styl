@@ -70,6 +70,23 @@
         transform rotate(360deg)
 
 /**
+ * Loading ring (see LoadingRing.js)
+ */
+.loading-ring
+    position absolute
+    top 0
+    left 0
+    width 1000px
+    height 1000px
+    transform-origin 0 0
+    pointer-events none
+    opacity 0
+    transition opacity 0.3s
+
+    &.is-visible
+        opacity 1
+
+/**
  * Sound button, with the ones of map.styl
  */
 .audio-trigger

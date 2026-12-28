@@ -195,8 +195,8 @@ export class Game
         {
             this.world.intro.update()
 
-            // Most of the time goes to the preparation
-            if(performance.now() - renderTime < 100)
+            // Most of the time goes to the preparation. Nothing moves in the 3D when the ring is drawn by its worker
+            if(performance.now() - renderTime < (this.world.intro.loadingRing?.ready ? 500 : 100))
                 return
 
             renderTime = performance.now()
@@ -237,13 +237,14 @@ export class Game
 
         // The whole game runs behind the ring for a few frames, then the ring closes
         this.ticker.loading = null
-        this.ticker.wait(6, () => { updateProgress(1) })
-        this.ticker.wait(20, () =>
-        {
-            this.loadingHelp.end()
-            this.reveal.updateStep(0)
-            this.preparation.prepareRest()
-        })
+        await Promise.all([
+            this.world.intro.complete(),
+            new Promise(resolve => { this.ticker.wait(20, resolve) })
+        ])
+
+        this.loadingHelp.end()
+        this.reveal.updateStep(0)
+        this.preparation.prepareRest()
 
         // Debug achievement
         if(this.debug.active)
