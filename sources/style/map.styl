@@ -121,6 +121,15 @@
             z-index 1
             transform rotate(-90deg)
 
+        // The map takes the whole height: no room above, next to it instead
+        @media only screen and (max-height 1112px) and (min-aspect-ratio: 5/4)
+            top 10px
+            right auto
+            bottom auto
+            left 100%
+            width 44px
+            transform rotate(90deg)
+
         html:not(.is-mode-touch) &:hover
             .button-inner
                 transform translateY(-4px)
