@@ -5,6 +5,7 @@ import { Game } from '../Game.js'
 import { Track } from '../Tracks.js'
 import { Trails } from '../Trails.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { pommelX, SwordModel } from './SwordModel.js'
 import { lights as demonicLights } from '../../data/alignment.js'
 
 // Light of the sword, unlocked with achievements (names are the ones of the rewards in index.html)
@@ -19,7 +20,7 @@ const lights = {
 }
 
 /**
- * The player riding a flying sword. The rider is a model, the sword and what the wind moves are made of basic shapes
+ * The player riding a flying sword. The rider is a model, what the wind moves is made of basic shapes
  * Forward is positive x, like the physical vehicle it follows
  */
 export class SwordRider
@@ -69,14 +70,11 @@ export class SwordRider
         })
 
         this.materials = {
-            jade: create('#2fa58e', '#c4283f'),
             jadeDark: create('#12625a', '#640f28'),
             gold: create('#e8b64c'),
-            red: create('#d8402f', '#ff3347'),
             hair: create('#aeb4d6'),
             hairTip: create('#86aee8', '#b98a9c'),
             ribbon: create('#3f86d6', '#c4283f'),
-            steel: create('#d5efe8', '#5b4f70'),
         }
 
         this.lightColor = uniform(color(lights.jade.edge))
@@ -142,31 +140,19 @@ export class SwordRider
         this.sword = new THREE.Group()
         this.floating.add(this.sword)
 
-        // Blade
-        const shape = new THREE.Shape()
-        shape.moveTo(- 1.15, - 0.34)
-        shape.lineTo(1.75, - 0.29)
-        shape.lineTo(2.6, 0)
-        shape.lineTo(1.75, 0.29)
-        shape.lineTo(- 1.15, 0.34)
-        shape.closePath()
+        this.model = new SwordModel(this.lightColor)
+        this.sword.add(this.model.group)
 
-        const bladeGeometry = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.05, bevelSegments: 1 })
-        bladeGeometry.rotateX(Math.PI * 0.5)
-        this.addMesh(this.sword, bladeGeometry, this.materials.steel)
-
-        // Glowing groove
-        this.addMesh(this.sword, new THREE.BoxGeometry(3.1, 0.03, 0.1), this.materials.glow, [ 0.4, 0.035, 0 ])
-        this.addMesh(this.sword, new THREE.BoxGeometry(3.1, 0.03, 0.1), this.materials.glow, [ 0.4, - 0.075, 0 ])
-
-        // Guard, handle and pommel
-        this.addMesh(this.sword, new THREE.BoxGeometry(0.16, 0.16, 1.1), this.materials.gold, [ - 1.25, - 0.02, 0 ])
-        this.addMesh(this.sword, new THREE.OctahedronGeometry(0.15), this.materials.jade, [ - 1.25, 0.06, 0 ])
-        this.addMesh(this.sword, new THREE.CylinderGeometry(0.075, 0.075, 0.65, 8), this.materials.jadeDark, [ - 1.62, - 0.02, 0 ], [ 0, 0, Math.PI * 0.5 ])
-        this.addMesh(this.sword, new THREE.OctahedronGeometry(0.13), this.materials.gold, [ - 2, - 0.02, 0 ])
-
-        // Tassel
-        this.addChain(this.sword, this.materials.red, { position: [ - 2.05, - 0.02, 0 ], count: 4, length: 0.2, width: 0.12, hang: 0.12, amplitude: 0.22 })
+        // Two silk cords with a jade bead, tied to the pommel
+        const { silk, jade, gold } = this.model.materials
+        for(const [ z, count, hang ] of [ [ - 0.02, 8, 0.1 ], [ 0.02, 6, 0.14 ] ])
+        {
+            const cord = this.addChain(this.sword, silk, { position: [ pommelX, - 0.02, z ], count, length: 0.13, width: 0.026, hang, amplitude: 0.16 })
+            const last = cord.segments[count - 1]
+            this.addMesh(last, new THREE.IcosahedronGeometry(0.042, 1), jade, [ - 0.15, 0, 0 ])
+            this.addMesh(last, new THREE.CylinderGeometry(0.036, 0.014, 0.18, 6).rotateZ(Math.PI * 0.5), silk, [ - 0.28, 0, 0 ])
+            this.addMesh(last, new THREE.TorusGeometry(0.018, 0.01, 4, 8).rotateY(Math.PI * 0.5), gold, [ - 0.195, 0, 0 ])
+        }
     }
 
     setRider()
@@ -196,13 +182,13 @@ export class SwordRider
 
     setRiderMaterial(map, center)
     {
-        const stance = 0.65
+        const stance = 1.3
         const { strength } = this.game.alignment
 
         this.wind = { strength: uniform(0), time: uniform(0) }
 
-        // Feet sideways on the sword, shoulders and head looking forward
-        const angle = smoothstep(0.75, 0.15, positionGeometry.y).mul(stance)
+        // One foot in front of the other on the thin blade, shoulders and head looking forward
+        const angle = smoothstep(0.78, 0.1, positionGeometry.y).mul(stance)
         const twist = Fn(([ vector ]) =>
         {
             const c = angle.cos()
@@ -277,7 +263,7 @@ export class SwordRider
         this.trails.items = []
 
         // The outer ones come with the higher realms
-        for(const z of [ - 0.3, 0.3, - 0.95, 0.95 ])
+        for(const z of [ - 0.17, 0.17, - 0.95, 0.95 ])
         {
             const reference = new THREE.Object3D()
             reference.position.set(- 1.1, 0, z)
@@ -442,7 +428,7 @@ export class SwordRider
             return
 
         this.qi.strength.value = strength
-        this.qi.group.scale.set((4.2 + realm * 1.7) * strength, 1, 1.7 + realm * 0.4)
+        this.qi.group.scale.set((4.2 + realm * 1.7) * strength, 1, 1.35 + realm * 0.4)
         this.qi.group.scale.y = this.qi.group.scale.z
         this.qi.crescent.scale.setScalar(0.9 + realm * 0.08 + Math.sin(this.time * 22) * 0.025)
     }
