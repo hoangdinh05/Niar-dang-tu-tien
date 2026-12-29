@@ -55,7 +55,10 @@ export class World
     // One piece at each frame
     async build(onProgress)
     {
-        const { preparation, resources, seasons, server } = this.game
+        const { preparation, resources, seasons, server, weather } = this.game
+
+        // What can't be seen at the start is prepared later
+        const collectIf = (hidden, name, callback) => { hidden ? preparation.collect(name, callback) : callback() }
 
         const pieces = [
             () => { this.keepOnLand() },
@@ -66,12 +69,12 @@ export class World
             () => { this.cloudSea = new CloudSea() },
             () => { this.grass = new Grass() },
             () => { this.windLines = new WindLines() },
-            () => { this.confetti = new Confetti() },
+            () => { preparation.collect('effects', () => { this.confetti = new Confetti() }) },
             () => { this.leaves = new Leaves() },
-            () => { this.rain = new RainLines() },
-            () => { this.lightnings = new Lightnings() },
-            () => { this.fireballs = new Fireballs() },
-            () => { this.snow = new Snow() },
+            () => { collectIf(weather.rain.value === 0, 'weather', () => { this.rain = new RainLines() }) },
+            () => { preparation.collect('weather', () => { this.lightnings = new Lightnings() }) },
+            () => { preparation.collect('effects', () => { this.fireballs = new Fireballs() }) },
+            () => { collectIf(weather.snow.value < - 0.9, 'weather', () => { this.snow = new Snow() }) },
             () => { this.bushes = new Bushes() },
             () => { this.oakTrees = new Trees('Oak Tree', resources.oakTreesVisualModel.scene, this.getTreesReferences('oak', resources.oakTreesReferencesModel), ...seasons.getWarmColors('oak')) },
             () => { this.cherryTrees = new Trees('Cherry Tree', resources.cherryTreesVisualModel.scene, this.getTreesReferences('cherry', resources.cherryTreesReferencesModel), ...seasons.getWarmColors('cherry')) },

@@ -72,8 +72,14 @@
     .alignment-trigger
         top 94px
 
+    .fullscreen-trigger
+        top 136px
+
     .audio-trigger
         top 136px
+
+        html.has-fullscreen &
+            top 178px
 
     // Guide and whispers, the button is taller than what is visible
     .label-triggers
@@ -114,6 +120,12 @@
             width 16px
             height 16px
             font-size 12px
+
+    .whispers-trigger
+        width 34px
+
+        .button-inner
+            padding 0
 
     // Trial, between the qi panel and the buttons
     .tribulation

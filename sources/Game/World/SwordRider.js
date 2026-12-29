@@ -63,11 +63,7 @@ export class SwordRider
 
     setMaterials()
     {
-        const create = (value, demonicValue = value) => new MeshDefaultMaterial({
-            colorNode: mix(color(value), color(demonicValue), this.game.alignment.strength),
-            hasLightBounce: false,
-            hasWater: false,
-        })
+        const create = (value, demonicValue) => this.game.materials.tinted.createPath(value, demonicValue)
 
         this.materials = {
             jadeDark: create('#12625a', '#640f28'),

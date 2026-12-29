@@ -33,11 +33,7 @@ export class SwordModel
     setMaterials()
     {
         const { strength } = this.game.alignment
-        const create = (value, demonicValue = value) => new MeshDefaultMaterial({
-            colorNode: mix(color(value), color(demonicValue), strength),
-            hasLightBounce: false,
-            hasWater: false,
-        })
+        const create = (value, demonicValue) => this.game.materials.tinted.createPath(value, demonicValue)
 
         this.materials = {
             gold: create('#ecbd57', '#c98a45'),
@@ -102,13 +98,15 @@ export class SwordModel
         {
             context.fillStyle = strokeStyle
             const curve = new THREE.CatmullRomCurve3(points.map(([ x, y ]) => new THREE.Vector3(x, y, 0)))
-            const count = Math.max(16, Math.ceil(curve.getLength() / 3))
+            curve.arcLengthDivisions = points.length * 6
+            const count = Math.max(16, Math.ceil(curve.getLength() / 10))
+            const { centers, tangents } = this.sample(curve, count)
             const left = []
             const right = []
             for(let i = 0; i <= count; i++)
             {
-                const point = curve.getPointAt(i / count)
-                const tangent = curve.getTangentAt(i / count)
+                const point = centers[i]
+                const tangent = tangents[i]
                 const half = (thickness + (endThickness - thickness) * Math.pow(i / count, 1.3)) * 0.5
                 left.push([ point.x - tangent.y * half, point.y + tangent.x * half ])
                 right.unshift([ point.x + tangent.y * half, point.y - tangent.x * half ])
@@ -179,6 +177,15 @@ export class SwordModel
         return drawing
     }
 
+    // Points at the same distance from each other, with their directions
+    sample(curve, count)
+    {
+        const centers = curve.getSpacedPoints(count)
+        const tangents = centers.map((center, i) => centers[Math.min(i + 1, count)].clone().sub(centers[Math.max(i - 1, 0)]).normalize())
+
+        return { centers, tangents }
+    }
+
     add(material, geometries, scale, from, to)
     {
         // Same attributes for all of them, then a single draw call
@@ -204,25 +211,45 @@ export class SwordModel
     getVine(points, radius, { start = 1, end = 0.15, flatness = 1, y = 0 } = {})
     {
         const curve = new THREE.CatmullRomCurve3(points.map(([ x, z, height = 0 ]) => new THREE.Vector3(x, y + height, z)))
+        curve.arcLengthDivisions = points.length * 6
         const segments = points.length * 4
         const sides = 6
-        const geometry = new THREE.TubeGeometry(curve, segments, 1, sides)
-        const position = geometry.attributes.position
-        const vertex = new THREE.Vector3()
+        const { centers, tangents } = this.sample(curve, segments)
+        const positions = []
+        const normals = []
+        const indices = []
+        const up = new THREE.Vector3(0, 1, 0)
+        const sideways = new THREE.Vector3()
+        const upward = new THREE.Vector3()
+        const normal = new THREE.Vector3()
 
         for(let i = 0; i <= segments; i++)
         {
-            const center = curve.getPointAt(i / segments)
+            const center = centers[i]
             const scale = radius * (start + (end - start) * i / segments)
+            sideways.crossVectors(tangents[i], up).normalize()
+            upward.crossVectors(sideways, tangents[i])
+
             for(let j = 0; j <= sides; j++)
             {
-                const index = i * (sides + 1) + j
-                vertex.fromBufferAttribute(position, index).sub(center).multiplyScalar(scale)
-                vertex.y *= flatness
-                vertex.add(center)
-                position.setXYZ(index, vertex.x, vertex.y, vertex.z)
+                const angle = j / sides * Math.PI * 2
+                normal.copy(sideways).multiplyScalar(Math.cos(angle)).addScaledVector(upward, Math.sin(angle))
+                normals.push(normal.x, normal.y, normal.z)
+                positions.push(center.x + normal.x * scale, center.y + normal.y * scale * flatness, center.z + normal.z * scale)
+
+                if(i < segments && j < sides)
+                {
+                    const a = i * (sides + 1) + j
+                    const b = a + sides + 1
+                    indices.push(a, b, a + 1, b, b + 1, a + 1)
+                }
             }
         }
+
+        const geometry = new THREE.BufferGeometry()
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+        geometry.setIndex(indices)
 
         return geometry
     }

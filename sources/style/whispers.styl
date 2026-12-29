@@ -2,8 +2,14 @@
  * Trigger, the frame behind the button beats like a heart
  */
 .whispers-trigger
+    width 44px
+
     &.is-available
         display block
+
+    .button-inner
+        justify-content center
+        padding 0
 
     &::before
         background var(--back-dark)
@@ -17,11 +23,11 @@
     0%
         transform scale(1, 1)
     12%
-        transform scale(1.07, 1.3)
+        transform scale(1.28)
     23%
-        transform scale(1.01, 1.05)
+        transform scale(1.05)
     34%
-        transform scale(1.045, 1.2)
+        transform scale(1.18)
     50%
         transform scale(1, 1)
     100%

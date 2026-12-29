@@ -90,7 +90,26 @@
             <div class="title">Xoay ngang điện thoại</div>
             <p>Trang này chỉ xem được khi màn hình nằm ngang.</p>
             <button class="js-rotate rotate">Xoay ngang ngay</button>
-            <div class="js-help help" hidden>Tắt khóa xoay màn hình rồi nghiêng máy. Nếu vẫn không xoay, hãy mở trang bằng Safari hoặc Chrome.</div>
+            <div class="js-help help" hidden>Tắt khóa xoay màn hình rồi nghiêng máy.</div>
+            <p class="note">Đang mở từ Facebook, Messenger hay Instagram? Trang hiển thị tốt hơn trên trình duyệt ngoài như Chrome hoặc Safari.</p>
+            <button class="js-rotate-outside outside">Mở bằng trình duyệt ngoài</button>
+        </div>
+
+        <!-- Opened inside of Facebook, Messenger or Instagram (see InAppBrowser.js) -->
+        <div class="js-in-app in-app" role="dialog" aria-labelledby="in-app-title" hidden>
+            <div class="inner">
+                <div class="title" id="in-app-title">Mở bằng trình duyệt ngoài</div>
+                <p class="trying">Đang mở…</p>
+                <div class="explanation">
+                    <p>Trang 3D này chạy mượt và xoay ngang tốt hơn trên <span class="for-android">Chrome</span><span class="for-ios">Safari</span>.</p>
+                    <button class="js-open open">Mở bằng <span class="for-android">Chrome</span><span class="for-ios">Safari</span></button>
+                    <p class="steps">Nếu bấm mà không mở: chạm dấu <strong>⋯</strong> hoặc <strong>⋮</strong> ở góc màn hình, rồi chọn <strong>Mở bằng trình duyệt</strong>.</p>
+                    <div class="others">
+                        <button class="js-copy other">Sao chép link</button>
+                        <button class="js-stay other">Cứ xem ở đây</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Menu trigger -->
@@ -124,6 +143,16 @@
             </div>
         </button>
 
+        <!-- Whole screen, on phones -->
+        <button class="js-fullscreen-trigger map-trigger fullscreen-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <svg class="enter" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+                    <svg class="exit" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+                </div>
+            </div>
+        </button>
+
         <!-- Sound, only once everything is loaded -->
         <button class="js-audio-toggle map-trigger audio-trigger" aria-label="Bật hoặc tắt âm thanh">
             <div class="button-inner">
@@ -136,16 +165,14 @@
 
         <!-- Guide and whispers triggers -->
         <div class="label-triggers">
-            <button class="js-guide-trigger label-trigger guide-trigger" aria-label="Bấm vào để hiểu hơn về trang này">
+            <button class="js-guide-trigger label-trigger guide-trigger">
                 <span class="button-inner">
                     <span class="mark" aria-hidden="true">!</span>
-                    <span class="label is-long">Bấm vào để hiểu hơn về trang này</span>
-                    <span class="label is-short">Bấm để hiểu hơn</span>
+                    <span class="label">Hướng dẫn</span>
                 </span>
             </button>
-            <button class="js-whispers-trigger label-trigger whispers-trigger">
+            <button class="js-whispers-trigger label-trigger whispers-trigger" aria-label="Để lại truyền âm" title="Để lại truyền âm">
                 <span class="button-inner">
-                    <span class="label">Để lại truyền âm</span>
                     <img class="icon" src="ui/whispers/whisper-fill.svg" alt="">
                 </span>
             </button>

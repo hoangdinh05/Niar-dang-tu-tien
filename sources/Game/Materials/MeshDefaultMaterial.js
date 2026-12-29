@@ -2,6 +2,14 @@ import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { Fn, color, float, frontFacing, If, max, mix, normalWorld, positionWorld, vec2, vec3, vec4 } from 'three/tsl'
 
+// Everything that makes the shader
+const sharedProperties = [
+    'depthWrite', 'depthTest', 'side', 'wireframe', 'transparent', 'shadowSide', 'alphaTest',
+    'hasCoreShadows', 'hasDropShadows', 'hasLightBounce', 'hasFog', 'hasWater', 'hasReveal',
+    '_colorNode', '_normalNode', '_alphaNode', '_shadowNode', '_shadowColorNode',
+    'normalNode', 'receivedShadowNode', 'outputNode',
+]
+
 export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
 {
     static revealDiscardNodeBuilder = (game, outputColor) =>
@@ -23,6 +31,16 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         super()
 
         this.game = Game.getInstance()
+
+        // Same shader as another material, with other values (see TintedMaterials.js)
+        if(parameters.like)
+        {
+            for(const property of sharedProperties)
+                this[property] = parameters.like[property]
+
+            Object.assign(this, parameters.values)
+            return
+        }
 
         this.depthWrite = parameters.depthWrite ?? true
         this.depthTest = parameters.depthTest ?? true

@@ -1,13 +1,5 @@
-import './threejs-override.js'
-import { Game } from './Game/Game.js'
-import consoleLog from './data/consoleLog.js'
+import { InAppBrowser } from './Game/InAppBrowser.js'
 
-if(import.meta.env.VITE_LOG)
-    console.log(
-        ...consoleLog
-    )
-
-if(import.meta.env.VITE_GAME_PUBLIC)
-    window.game = new Game()
-else
-    new Game()
+// Nothing is loaded as long as the visitor may leave for another browser
+const inAppBrowser = new InAppBrowser()
+inAppBrowser.leave().then(() => import('./start.js'))

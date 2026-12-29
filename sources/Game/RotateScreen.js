@@ -14,7 +14,7 @@ export class RotateScreen
         this.button = this.element.querySelector('.js-rotate')
         this.help = this.element.querySelector('.js-help')
 
-        const canTurn = !!document.documentElement.requestFullscreen && !!screen.orientation?.lock
+        const canTurn = !!document.fullscreenEnabled && !!screen.orientation?.lock
         this.button.hidden = !canTurn
         this.help.hidden = canTurn
         this.button.addEventListener('click', () => { this.turn() })

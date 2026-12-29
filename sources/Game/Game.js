@@ -51,6 +51,7 @@ import { Notifications } from './Notifications.js'
 import { Quality } from './Quality.js'
 import { Menu } from './Menu.js'
 import { RotateScreen } from './RotateScreen.js'
+import { Fullscreen } from './Fullscreen.js'
 import { Guide } from './Guide.js'
 import { Title } from './Title.js'
 import { Options } from './Options.js'
@@ -107,6 +108,7 @@ export class Game
         this.menu = new Menu()
         this.guide = new Guide()
         this.rotateScreen = new RotateScreen()
+        this.fullscreen = new Fullscreen()
         this.rendering = new Rendering()
         await this.rendering.setRenderer()
 
@@ -197,7 +199,7 @@ export class Game
             this.world.intro.update()
 
             // Most of the time goes to the preparation. Nothing moves in the 3D when the ring is drawn by its worker
-            if(performance.now() - renderTime < (this.world.intro.loadingRing?.ready ? 500 : 100))
+            if(performance.now() - renderTime < (this.world.intro.loadingRing?.ready ? 2000 : 100))
                 return
 
             renderTime = performance.now()

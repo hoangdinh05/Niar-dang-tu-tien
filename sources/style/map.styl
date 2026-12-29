@@ -356,3 +356,26 @@
     html.is-demonic &
         .alignment-icon
             transform rotate(180deg)
+
+/**
+ * Whole screen, on phones (see Fullscreen.js)
+ */
+.fullscreen-trigger
+    top 170px
+
+    html:not(.has-fullscreen) &
+        display none
+
+    svg
+        width 22px
+        height 22px
+
+    .exit
+        display none
+
+    html.is-fullscreen &
+        .enter
+            display none
+
+        .exit
+            display block

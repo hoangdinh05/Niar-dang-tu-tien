@@ -1,8 +1,7 @@
 import * as THREE from 'three/webgpu'
-import { color, mix, texture, uniform, uv, vec4 } from 'three/tsl'
+import { uniform } from 'three/tsl'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
-import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { createLantern, createRoof, merge } from '../Geometries/ArchitectureGeometries.js'
 
 /**
@@ -34,8 +33,9 @@ export class Builder
 
     setMaterials()
     {
-        const create = value => new MeshDefaultMaterial({ colorNode: color(value), hasWater: false })
-        const createSnowy = (value, low = 0.45, high = 0.8) => new MeshDefaultMaterial({ colorNode: this.game.seasons.addSnow(color(value), low, high), hasWater: false })
+        const { tinted } = this.game.materials
+        const create = value => tinted.createFlat(value)
+        const createSnowy = (value, low = 0.45, high = 0.8) => tinted.createSnowy(value, low, high)
 
         this.materials = {
             stone: create('#cfd8cf'),
@@ -64,12 +64,7 @@ export class Builder
     // Lit by itself, more at night
     createLit(base, light, day, night, nightRatio = 1)
     {
-        const material = new MeshDefaultMaterial({ colorNode: color(base), hasWater: false })
-        const litOutput = material.outputNode
-        const ratio = mix(day, nightRatio, this.night)
-        material.outputNode = vec4(mix(litOutput.rgb, color(light).mul(mix(1, night, this.night)), ratio), litOutput.a)
-
-        return material
+        return this.game.materials.tinted.createLit(base, light, day, night, nightRatio, this.night)
     }
 
     addMesh(group, geometry, material, x = 0, y = 0, z = 0)
@@ -135,14 +130,16 @@ export class Builder
         context.textAlign = 'center'
         context.textBaseline = 'middle'
 
-        // Reduce until everything fits
+        // As large as possible. Measured once, the width follows the size
         let fontSize = size * density
         const setFont = () => { context.font = `700 ${fontSize}px "Charm"` }
         setFont()
 
-        while(fontSize > 10 && (lines.some(line => context.measureText(line).width > canvas.width * 0.88) || fontSize * 1.4 * lines.length > canvas.height))
+        const lineWidth = Math.max(...lines.map(line => context.measureText(line).width))
+        const ratio = Math.min(canvas.width * 0.88 / lineWidth, canvas.height / (fontSize * 1.4 * lines.length))
+        if(ratio < 1)
         {
-            fontSize -= 2
+            fontSize = Math.max(10, Math.floor(fontSize * ratio))
             setFont()
         }
 
@@ -152,14 +149,7 @@ export class Builder
         const textTexture = new THREE.CanvasTexture(canvas)
         textTexture.anisotropy = 4
 
-        const mask = texture(textTexture, uv()).r
-        const material = new MeshDefaultMaterial({
-            colorNode: mix(color(background), color(ink), mask),
-            hasWater: false
-        })
-        const litOutput = material.outputNode
-        material.outputNode = vec4(mix(litOutput.rgb, color(ink), mask.mul(light)), litOutput.a)
-
+        const material = this.game.materials.tinted.createText(textTexture, background, ink, light)
         const mesh = this.addMesh(group, new THREE.PlaneGeometry(width, height), material, ...position)
         mesh.rotation.y = Math.PI * 0.5
 

@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu'
 import { positionLocal, varying, uv, max, positionWorld, float, Fn, uniform, color, mix, vec3, vec4, normalWorld, texture, vec2, time, smoothstep, luminance } from 'three/tsl'
 import { Game } from './Game.js'
 import { MeshDefaultMaterial } from './Materials/MeshDefaultMaterial.js'
+import { TintedMaterials } from './Materials/TintedMaterials.js'
 
 export class Materials
 {
@@ -17,6 +18,8 @@ export class Materials
                 expanded: false,
             })
         }
+
+        this.tinted = new TintedMaterials()
 
         this.setGradient()
         this.setLuminance()

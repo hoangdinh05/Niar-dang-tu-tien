@@ -74,7 +74,101 @@
         background #0a222699
         box-shadow inset 0 0 0 1px var(--accent-mid)
 
+    .note
+        margin 26px 0 0 0
+        font-size 14px
+        color #bfe5dc
+
+    .outside
+        display none
+        margin-top 14px
+        padding 10px 22px
+        font-size 15px
+        font-weight 700
+        box-shadow inset 0 0 0 1px var(--accent-mid)
+
+        html.is-in-app-android &
+        html.is-in-app-ios &
+            display block
+
     [hidden]
+        display none
+
+/**
+ * Before everything else in the browser of another app (see InAppBrowser.js)
+ */
+.in-app
+    display flex
+    position fixed
+    top 0
+    right 0
+    bottom 0
+    left 0
+    padding 20px 24px
+    overflow auto
+    color #ffffff
+    background radial-gradient(circle at 50% 38%, #17595a, #0a2226 72%)
+    z-index 110
+
+    &[hidden]
+        display none
+
+    // Centered, but still reachable when it is taller than the screen
+    .inner
+        width 100%
+        max-width 420px
+        margin auto
+        text-align center
+
+    .title
+        margin 0 0 8px 0
+        font-size 32px
+        line-height 1.3em
+        color #ffe08a
+
+    p
+        margin 0 0 20px 0
+        text-wrap balance
+        font-size 16px
+        line-height 1.5em
+
+    .trying
+        display none
+
+    &.is-trying
+        .trying
+            display block
+
+        .explanation
+            display none
+
+    .open
+        padding 13px 30px
+        color #3d2300
+        font-size 17px
+        font-weight 700
+        background linear-gradient(#ffe9a8, #f2b83d)
+
+    .steps
+        margin 20px 0
+        font-size 15px
+
+    .others
+        display flex
+        flex-wrap wrap
+        justify-content center
+        gap 12px
+
+    .other
+        max-width 100%
+        padding 11px 18px
+        overflow-wrap anywhere
+        user-select text
+        font-size 15px
+        box-shadow inset 0 0 0 1px var(--accent-mid)
+
+    html.is-in-app-android & .for-ios
+    html.is-in-app-ios & .for-android
         display none
 
 @keyframes rotate-screen

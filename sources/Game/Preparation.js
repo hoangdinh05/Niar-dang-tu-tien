@@ -87,7 +87,7 @@ export class Preparation
             return prioritized
 
         // Closest island first, then what is not on an island in this order
-        const others = [ 'ambience', 'whispers', 'effects' ]
+        const others = [ 'weather', 'ambience', 'whispers', 'effects' ]
         const { position } = this.game.player
         const getDistance = area => area.position ? Math.hypot(area.position[0] - position.x, area.position[1] - position.z) : 1000 + others.indexOf(area.name)
         return left.sort((a, b) => getDistance(a) - getDistance(b))[0] ?? null
