@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { atan, color, Fn, mix, positionGeometry, smoothstep, step, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
+import { atan, color, float, Fn, luminance, max, min, mix, modelWorldMatrix, normalGeometry, positionGeometry, sin, smoothstep, step, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl'
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Game } from '../Game.js'
 import { Track } from '../Tracks.js'
@@ -19,7 +19,7 @@ const lights = {
 }
 
 /**
- * Placeholder of the player riding a flying sword, made of basic shapes
+ * The player riding a flying sword. The rider is a model, the sword and what the wind moves are made of basic shapes
  * Forward is positive x, like the physical vehicle it follows
  */
 export class SwordRider
@@ -69,13 +69,13 @@ export class SwordRider
         })
 
         this.materials = {
-            robe: create('#f3f1e6', '#262031'),
             jade: create('#2fa58e', '#c4283f'),
             jadeDark: create('#12625a', '#640f28'),
             gold: create('#e8b64c'),
             red: create('#d8402f', '#ff3347'),
-            skin: create('#ffcfae'),
-            hair: create('#1d2430', '#0d0a12'),
+            hair: create('#aeb4d6'),
+            hairTip: create('#86aee8', '#b98a9c'),
+            ribbon: create('#3f86d6', '#c4283f'),
             steel: create('#d5efe8', '#5b4f70'),
         }
 
@@ -107,7 +107,7 @@ export class SwordRider
     }
 
     // Segments following each other, for what the wind should move
-    addChain(parent, material, { position, count, length, width, taper = 0, hang = 0, amplitude = 0.2 })
+    addChain(parent, material, { position, count, length, width, taper = 0, hang = 0, amplitude = 0.2, thickness = 0.035, tipMaterial = material })
     {
         const chain = { segments: [], hang, amplitude, offset: this.chains.length * 1.7 }
         let segmentParent = parent
@@ -121,8 +121,11 @@ export class SwordRider
             else
                 segment.position.x = - length
 
-            const segmentWidth = width * (1 - taper * i / count)
-            this.addMesh(segment, new THREE.BoxGeometry(length * 1.08, 0.035, segmentWidth), material, [ - length * 0.5, 0, 0 ])
+            // Each one starts with the width at which the previous one ends
+            const start = width * (1 - taper * i / count) * 0.5
+            const end = width * (1 - taper * (i + 1) / count) * 0.5
+            const geometry = new THREE.CylinderGeometry(end, start, length * 1.08, 8).rotateZ(Math.PI * 0.5).scale(1, thickness / width, 1)
+            this.addMesh(segment, geometry, i < count * 0.6 ? material : tipMaterial, [ - length * 0.5, 0, 0 ])
 
             segmentParent.add(segment)
             segmentParent = segment
@@ -172,69 +175,94 @@ export class SwordRider
         this.rider.position.set(- 0.1, 0.03, 0)
         this.floating.add(this.rider)
 
-        // Standing sideways, looking forward
-        const stance = 0.65
+        // The model is 1 unit tall, feet at 0
+        const height = 2.2
+        const center = 0.04
         this.body = new THREE.Group()
-        this.body.rotation.y = - stance
+        this.body.scale.setScalar(height)
+        this.body.position.x = - center * height
         this.rider.add(this.body)
 
-        // Shoes
-        this.addMesh(this.body, new THREE.BoxGeometry(0.34, 0.12, 0.17), this.materials.hair, [ 0.1, 0.06, - 0.16 ])
-        this.addMesh(this.body, new THREE.BoxGeometry(0.34, 0.12, 0.17), this.materials.hair, [ 0.04, 0.06, 0.16 ])
+        const source = this.game.resources.riderModel.scene.getObjectByProperty('isMesh', true)
+        this.setRiderMaterial(source.material.map, center)
+        this.addMesh(this.body, source.geometry, this.materials.rider)
 
-        // Robe
-        this.addMesh(this.body, new THREE.CylinderGeometry(0.22, 0.43, 0.72, 9), this.materials.robe, [ 0, 0.47, 0 ])
-        this.addMesh(this.body, new THREE.CylinderGeometry(0.435, 0.455, 0.09, 9), this.materials.jade, [ 0, 0.14, 0 ])
-        this.addMesh(this.body, new THREE.BoxGeometry(0.06, 0.62, 0.16), this.materials.jade, [ 0.335, 0.45, 0 ], [ 0, 0, 0.28 ])
-        this.addMesh(this.body, new THREE.CylinderGeometry(0.29, 0.24, 0.42, 9), this.materials.robe, [ 0, 1.02, 0 ])
-        this.addMesh(this.body, new THREE.CylinderGeometry(0.255, 0.255, 0.1, 9), this.materials.jadeDark, [ 0, 0.83, 0 ])
-        this.addMesh(this.body, new THREE.OctahedronGeometry(0.075), this.materials.gold, [ 0.26, 0.83, 0 ])
+        // Hair and ribbons from the bun
+        const place = (x, y, z) => [ (x - center) * height, y * height, z * height ]
+        this.addChain(this.rider, this.materials.hair, { position: place(- 0.1, 0.955, 0), count: 8, length: 0.16, width: 0.24, taper: 0.85, hang: 0.13, amplitude: 0.1, thickness: 0.13, tipMaterial: this.materials.hairTip })
+        this.addChain(this.rider, this.materials.ribbon, { position: place(- 0.06, 0.93, - 0.03), count: 7, length: 0.14, width: 0.07, hang: 0.09, amplitude: 0.2, thickness: 0.018 })
+        this.addChain(this.rider, this.materials.ribbon, { position: place(- 0.06, 0.93, 0.03), count: 7, length: 0.14, width: 0.07, hang: 0.12, amplitude: 0.2, thickness: 0.018 })
+    }
 
-        // Collar
-        this.addMesh(this.body, new THREE.BoxGeometry(0.05, 0.36, 0.08), this.materials.jade, [ 0.255, 1.06, - 0.07 ], [ 0.42, 0, 0 ])
-        this.addMesh(this.body, new THREE.BoxGeometry(0.05, 0.36, 0.08), this.materials.jade, [ 0.26, 1.06, 0.07 ], [ - 0.42, 0, 0 ])
+    setRiderMaterial(map, center)
+    {
+        const stance = 0.65
+        const { strength } = this.game.alignment
 
-        // Arms, one pointing the way and the other behind the back
-        const addArm = (position, rotation) =>
+        this.wind = { strength: uniform(0), time: uniform(0) }
+
+        // Feet sideways on the sword, shoulders and head looking forward
+        const angle = smoothstep(0.75, 0.15, positionGeometry.y).mul(stance)
+        const twist = Fn(([ vector ]) =>
         {
-            const arm = new THREE.Group()
-            arm.position.set(...position)
-            arm.rotation.set(...rotation)
-            this.body.add(arm)
+            const c = angle.cos()
+            const s = angle.sin()
+            return vec3(vector.x.mul(c).sub(vector.z.mul(s)), vector.y, vector.x.mul(s).add(vector.z.mul(c)))
+        })
 
-            this.addMesh(arm, new THREE.CylinderGeometry(0.09, 0.19, 0.56, 8), this.materials.robe, [ 0, - 0.26, 0 ])
-            this.addMesh(arm, new THREE.CylinderGeometry(0.192, 0.2, 0.06, 8), this.materials.jade, [ 0, - 0.53, 0 ])
-            this.addMesh(arm, new THREE.SphereGeometry(0.085, 8, 6), this.materials.skin, [ 0, - 0.6, 0 ])
+        const position = Fn(() =>
+        {
+            const offset = vec3(center, 0, 0)
+            const newPosition = twist(positionGeometry.sub(offset)).add(offset).toVar()
 
-            return arm
-        }
-        this.frontArm = addArm([ 0.05, 1.16, - 0.26 ], [ 0.75, 0, 0.95 ])
-        this.backArm = addArm([ - 0.04, 1.16, 0.26 ], [ - 0.35, 0, - 0.6 ])
+            // Bottom of the robe and sleeves, pushed back by the speed. The legs don't move
+            const distance = positionGeometry.xz.sub(vec2(center, 0)).length()
+            const robe = smoothstep(0.47, 0.12, positionGeometry.y).mul(smoothstep(0.09, 0.19, distance))
+            const sleeves = smoothstep(0.56, 0.3, positionGeometry.y).mul(smoothstep(0.13, 0.2, positionGeometry.z.abs()))
+            const loose = max(robe, sleeves)
+            const wave = sin(this.wind.time.mul(9).add(positionGeometry.y.mul(14)).add(positionGeometry.z.mul(9)))
+            const push = this.wind.strength.mul(wave.mul(0.018).add(0.075)).add(wave.mul(0.004))
 
-        // Two fingers, the gesture guiding the sword
-        this.addMesh(this.frontArm, new THREE.BoxGeometry(0.04, 0.17, 0.06), this.materials.skin, [ 0, - 0.72, 0 ])
+            newPosition.x.subAssign(loose.mul(push))
+            newPosition.y.addAssign(loose.mul(this.wind.strength).mul(0.03))
 
-        // Head
-        this.head = new THREE.Group()
-        this.head.position.y = 1.52
-        this.head.rotation.y = stance * 0.85
-        this.body.add(this.head)
+            return newPosition
+        })()
 
-        this.addMesh(this.head, new THREE.SphereGeometry(0.35, 14, 10), this.materials.skin)
-        this.addMesh(this.head, new THREE.SphereGeometry(0.385, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), this.materials.hair, [ - 0.035, 0.03, 0 ], [ 0, 0, 0.42 ])
-        this.addMesh(this.head, new THREE.BoxGeometry(0.03, 0.09, 0.055), this.materials.hair, [ 0.335, - 0.03, - 0.12 ])
-        this.addMesh(this.head, new THREE.BoxGeometry(0.03, 0.09, 0.055), this.materials.hair, [ 0.335, - 0.03, 0.12 ])
+        // Same drawing for both paths: the blue becomes red and the white becomes dark, but not on the face and the hair
+        const colorNode = Fn(() =>
+        {
+            const base = texture(map, uv()).rgb.toVar()
+            const clothes = smoothstep(0.67, 0.64, positionGeometry.y)
+            const blue = smoothstep(0.08, 0.3, base.b.sub(base.r))
+            const white = smoothstep(0.45, 0.8, min(base.r, base.g, base.b))
+            const light = luminance(base)
 
-        // Bun and hairpin
-        this.addMesh(this.head, new THREE.SphereGeometry(0.15, 10, 8), this.materials.hair, [ - 0.08, 0.46, 0 ])
-        this.addMesh(this.head, new THREE.CylinderGeometry(0.11, 0.13, 0.08, 8), this.materials.gold, [ - 0.08, 0.37, 0 ])
-        this.addMesh(this.head, new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), this.materials.gold, [ - 0.08, 0.45, 0 ], [ Math.PI * 0.5, 0, 0 ])
+            const demonic = mix(base, color('#c4283f').rgb.mul(light.mul(1.6).add(0.25)), blue).toVar()
+            demonic.assign(mix(demonic, color('#262031').rgb.mul(light.mul(0.7).add(0.5)), white))
 
-        // Hair, ribbons and sash
-        this.addChain(this.head, this.materials.hair, { position: [ - 0.28, 0.08, 0 ], count: 5, length: 0.2, width: 0.42, taper: 0.7, hang: 0.24, amplitude: 0.13 })
-        this.addChain(this.head, this.materials.red, { position: [ - 0.18, 0.4, - 0.07 ], count: 6, length: 0.17, width: 0.07, hang: 0.1, amplitude: 0.24 })
-        this.addChain(this.head, this.materials.red, { position: [ - 0.18, 0.4, 0.07 ], count: 6, length: 0.17, width: 0.07, hang: 0.13, amplitude: 0.24 })
-        this.addChain(this.body, this.materials.jade, { position: [ - 0.22, 0.8, 0 ], count: 5, length: 0.21, width: 0.26, hang: 0.17, amplitude: 0.17 })
+            return mix(base, demonic, clothes.mul(strength))
+        })()
+
+        // The face stays warm in the shade instead of turning blue
+        const shadowColorNode = Fn(() =>
+        {
+            const base = texture(map, uv()).rgb
+            const skin = smoothstep(0.64, 0.67, positionGeometry.y).mul(smoothstep(0.02, 0.12, base.r.sub(base.b)))
+            const shade = vec3(this.game.lighting.shadowColor)
+            const warm = vec3(1, 0.82, 0.76).mul(max(shade.r, shade.g, shade.b))
+
+            return mix(shade, warm, skin.mul(0.75))
+        })()
+
+        this.materials.rider = new MeshDefaultMaterial({
+            colorNode,
+            shadowColorNode,
+            normalNode: varying(modelWorldMatrix.mul(vec4(twist(normalGeometry), float(0))).xyz).normalize(),
+            hasLightBounce: false,
+            hasWater: false,
+        })
+        this.materials.rider.positionNode = position
     }
 
     setTrails()
@@ -451,8 +479,8 @@ export class SwordRider
         // The rider balances: bends forward with speed, stands straighter than the sword in turns
         this.rider.rotation.x = this.lean * 0.35
         this.rider.rotation.z = - this.speedRatio * 0.14 - this.boost * 0.12 - this.pitch
-        this.frontArm.rotation.z = 0.95 + this.boost * 0.45 + Math.sin(this.time * 2.1) * 0.03
-        this.head.rotation.x = this.lean * 0.25
+        this.wind.strength.value = clamp(this.speedRatio * 1.2 + this.boost * 0.4, 0, 1.4)
+        this.wind.time.value = this.time
 
         // Fabric and hair: hanging when still, flying behind with speed
         for(const chain of this.chains)

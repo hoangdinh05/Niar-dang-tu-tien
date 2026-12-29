@@ -42,6 +42,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         this._normalNode = parameters.normalNode ?? normalWorld
         this._alphaNode = parameters.alphaNode ?? float(1)
         this._shadowNode = parameters.shadowNode ?? float(0)
+        this._shadowColorNode = parameters.shadowColorNode ?? this.game.lighting.shadowColor
         this.alphaTest = parameters.alphaTest ?? 0.1
 
         this.normalNode = this._normalNode // Get rid of warning
@@ -114,7 +115,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
             {
                 const combinedShadowMix = max(coreShadowMix, dropShadowMix, this._shadowNode).clamp(0, 1)
                 
-                const shadowColor = baseColor.rgb.mul(this.game.lighting.shadowColor).rgb
+                const shadowColor = baseColor.rgb.mul(this._shadowColorNode).rgb
                 outputColor.assign(mix(outputColor, shadowColor, combinedShadowMix))
             }
             
